@@ -294,7 +294,7 @@
       <header class="hero">
         <h1 class="brand">Maria Lourenço</h1>
         <p class="sub">Cílios</p>
-        <p class="city">Extensão de cílios · Caraguatatuba · Terça a sábado, 08h às 18h</p>
+        <p class="city">Extensão de cílios · Caraguatatuba · Segunda a domingo, 08h às 18h</p>
         <div class="promo-badge" id="promoBadge"></div>
       </header>
 
@@ -312,13 +312,38 @@
           <span><b>Atendemos a domicílio</b> — o valor do transporte do Uber ou 99 é pago pela cliente</span>
         </div>
 
-        <section class="block">
-          <h2><span class="n">1</span> Seus dados</h2>
-          <p class="hint">Preencha uma vez — é com esses dados que a Maria confirma o seu horário.</p>
+        <section class="block" id="secConta">
+          <h2><span class="n">1</span> Sua conta</h2>
+          <p class="hint">Cadastre-se uma vez com seu telefone e uma senha criada por você. Depois é só entrar com o mesmo telefone e senha para agendar qualquer dia e horário livre — sem precisar de e-mail.</p>
           <div class="card">
-            <div class="field"><label class="f" for="cName">Nome completo *</label><input type="text" id="cName" autocomplete="name" placeholder="Seu nome" /></div>
-            <div class="field"><label class="f" for="cPhone">Telefone / WhatsApp *</label><input type="tel" id="cPhone" autocomplete="tel" placeholder="(12) 99999-9999" /></div>
-            <div class="field" style="margin-bottom:0"><label class="f" for="cAddress">Endereço *</label><input type="text" id="cAddress" autocomplete="street-address" placeholder="Rua, número, bairro" /></div>
+            <div id="authOut">
+              <div class="seg" role="group" aria-label="Entrar ou criar cadastro" style="margin-bottom:16px">
+                <button type="button" id="authTabLogin" class="active">Já tenho cadastro</button>
+                <button type="button" id="authTabRegister">Primeiro acesso</button>
+              </div>
+              <div id="authLoginForm">
+                <div class="field"><label class="f" for="liPhone">Telefone / WhatsApp</label><input type="tel" id="liPhone" autocomplete="tel" placeholder="(12) 99999-9999" /></div>
+                <div class="field"><label class="f" for="liPass">Sua senha</label><input type="password" id="liPass" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="A senha que você criou no cadastro" /></div>
+                <p class="hint" id="loginClientErr" style="color:var(--bad);display:none;font-weight:600">Telefone ou senha incorretos. Confira e tente de novo — ou crie seu cadastro em “Primeiro acesso”.</p>
+                <button class="btn" id="btnClientLogin" type="button" style="width:100%">Entrar na minha conta</button>
+              </div>
+              <div id="authRegisterForm" hidden>
+                <div class="field"><label class="f" for="rgName">Nome completo *</label><input type="text" id="rgName" autocomplete="name" placeholder="Seu nome" /></div>
+                <div class="field"><label class="f" for="rgPhone">Telefone / WhatsApp *</label><input type="tel" id="rgPhone" autocomplete="tel" placeholder="(12) 99999-9999" /></div>
+                <div class="field"><label class="f" for="rgAddress">Endereço *</label><input type="text" id="rgAddress" autocomplete="street-address" placeholder="Rua, número, bairro" /></div>
+                <div class="field"><label class="f" for="rgPass">Crie uma senha *</label><input type="password" id="rgPass" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Mínimo 6 caracteres — é o seu login, guarde bem" /></div>
+                <p class="hint" id="regClientErr" style="color:var(--bad);display:none;font-weight:600"></p>
+                <button class="btn" id="btnClientRegister" type="button" style="width:100%">Criar meu cadastro e entrar</button>
+              </div>
+            </div>
+            <div id="authIn" hidden>
+              <p style="margin:0 0 4px;font-size:1.12rem">Olá, <b id="helloName">cliente</b>! Você está logada.</p>
+              <p class="hint">Confira seus dados abaixo — são eles que a Maria usa para confirmar o seu horário. Pode corrigir o endereço se precisar.</p>
+              <div class="field"><label class="f" for="cName">Nome completo</label><input type="text" id="cName" autocomplete="name" /></div>
+              <div class="field"><label class="f" for="cPhone">Telefone / WhatsApp (é o seu login)</label><input type="tel" id="cPhone" autocomplete="tel" readonly /></div>
+              <div class="field"><label class="f" for="cAddress">Endereço</label><input type="text" id="cAddress" autocomplete="street-address" /></div>
+              <button class="btn small ghost" id="btnClientLogout" type="button">Sair da minha conta</button>
+            </div>
           </div>
         </section>
 
@@ -330,7 +355,7 @@
 
         <section class="block">
           <h2><span class="n">3</span> Dia e horário</h2>
-          <p class="hint">Cada técnica dura 4 horas (240 min). No máximo 2 agendamentos por dia, com pelo menos 5 horas entre o início de uma aplicação e o início da outra. Horários que já passaram ou estão ocupados não aparecem.</p>
+          <p class="hint">Aparecem só os dias e horários que a Maria liberou no painel dela. Cada técnica dura 4 horas (240 min). No máximo 2 agendamentos por dia, com pelo menos 5 horas entre o início de uma aplicação e o início da outra. Horários que já passaram ou estão ocupados não aparecem.</p>
           <div class="card">
             <div class="days" id="dayChips"></div>
             <div class="slots" id="slotBox"></div>
@@ -394,8 +419,8 @@
 
         <section class="block">
           <h2>Meus agendamentos</h2>
-          <p class="hint">Os horários que você agendou com o telefone acima aparecem aqui, com a confirmação da Maria.</p>
-          <div id="myBookings"><div class="empty-note">Preencha seu telefone para ver seus agendamentos.</div></div>
+          <p class="hint">Entre na sua conta no passo 1 para ver aqui todos os seus agendamentos, com a confirmação da Maria.</p>
+          <div id="myBookings"><div class="empty-note">Entre na sua conta (passo 1) para ver seus agendamentos aqui.</div></div>
         </section>
 
         <section class="block">
@@ -461,6 +486,7 @@
           <section class="block">
             <h2>Configurações do estúdio</h2>
             <div class="card">
+              <p class="hint">Dias e horários de atendimento: ligue ou desligue cada dia da semana e ajuste abertura, fechamento e almoço. O que você salvar aqui vale na hora na página da cliente — ela só enxerga os dias e horários que você liberou.</p>
               <div class="grid2">
                 <div class="field"><label class="f" for="setPix">Chave Pix</label><input type="text" id="setPix" placeholder="Sua chave Pix" /></div>
                 <div class="field"><label class="f" for="setWhats">Seu WhatsApp (com DDD)</label><input type="tel" id="setWhats" placeholder="5512981588127" /></div>
@@ -472,7 +498,7 @@
                 <div class="field"><label class="f" for="setLunchE">Almoço — fim</label><input type="time" id="setLunchE" /></div>
                 <div class="field"><label class="f" for="setStep">Intervalo entre horários (min)</label><input type="number" id="setStep" min="15" step="15" /></div>
               </div>
-              <div class="field"><label class="f">Dias de trabalho</label><div class="chk-days" id="workDaysBox"></div></div>
+              <div class="field"><label class="f">Dias de atendimento (marque os dias em que você quer atender)</label><div class="chk-days" id="workDaysBox"></div></div>
               <button class="btn" id="btnSaveSettings" type="button">Salvar configurações</button>
             </div>
           </section>
@@ -559,7 +585,7 @@
         "apikey": SB_KEY,
         /* Com sessão da Maria, as chamadas vão autenticadas; sem sessão, vão com a
            chave pública (anon), que não lê nome/telefone/endereço de agendamentos. */
-        "Authorization": "Bearer " + (accessToken || SB_KEY),
+        "Authorization": "Bearer " + (accessToken || clientToken || SB_KEY),
         "Content-Type": "application/json"
       };
       if (opts.prefer) headers["Prefer"] = opts.prefer;
@@ -621,7 +647,7 @@
     /* ============ Estado ============ */
     var SETTINGS = {
       id: 1, promo_end: "2026-12-17", promo_price: 100, maria_whatsapp: "5512981588127",
-      pix_key: "", work_days: [2, 3, 4, 5, 6], open_time: "08:00", close_time: "18:00",
+      pix_key: "", work_days: [0, 1, 2, 3, 4, 5, 6], open_time: "08:00", close_time: "18:00",
       lunch_start: "12:00", lunch_end: "13:00", step_minutes: 60
     };
     var services = [];
@@ -631,6 +657,8 @@
     var sel = { service: null, date: null, time: null, payment: "Cartão", location: "estudio" };
     var myStars = 5;
     var mariaIn = false;
+    var clientUser = null;   // usuária Supabase Auth da cliente logada (null = deslogada)
+    var clientToken = null;  // token da sessão da cliente logada
     var calView = "day";
     var calCursor = new Date(); calCursor.setHours(0, 0, 0, 0);
     var knownPending = null;
@@ -860,6 +888,11 @@
     }
 
     $("btnBook").addEventListener("click", function () {
+      if (!clientUser) {
+        toast("Entre na sua conta ou crie seu cadastro no passo 1 para agendar.", "err");
+        $("secConta").scrollIntoView({ behavior: "smooth" });
+        return;
+      }
       var c = clientData();
       if (!c.name || digits(c.phone).length < 10 || !c.address) {
         toast("Preencha nome, telefone e endereço no passo 1.", "err");
@@ -896,14 +929,19 @@
 
     function doBook(c) {
       var price = priceFor(sel.service, sel.date);
+      /* SEM campo id: o banco gera o id sozinho (gen_random_uuid) — mandar um id
+         em texto era o que fazia o agendamento não salvar. O user_id grava a conta
+         da cliente logada, para o agendamento ser dela. return=minimal porque a
+         chave pública não pode ler de volta todas as colunas do agendamento. */
       var booking = {
-        id: uid("bk"), name: c.name, phone: c.phone, address: c.address + LOC_MARK + locationLabel(sel.location),
+        name: c.name, phone: c.phone, address: c.address + LOC_MARK + locationLabel(sel.location),
         service_id: sel.service.id, service_name: sel.service.name,
         duration: SERVICE_DURATION, price: price,
-        date: sel.date, time: sel.time, payment: sel.payment, status: "aguardando"
+        date: sel.date, time: sel.time, payment: sel.payment, status: "aguardando",
+        user_id: clientUser ? clientUser.id : null
       };
       $("btnBook").disabled = true;
-      sb("bookings", { method: "POST", prefer: "return=representation", body: booking }).then(function () {
+      sb("bookings", { method: "POST", prefer: "return=minimal", body: booking }).then(function () {
         allBookings.push(booking);
         myRows.push(booking);
         var note = {
@@ -1054,29 +1092,135 @@
     });
     $("btnCloseBanner").addEventListener("click", function () { $("bannerModal").classList.remove("show"); });
 
-    /* ============ Cliente: meus agendamentos (consulta só pelo próprio telefone) ============ */
+    /* ============ Cliente: cadastro e login de verdade (Supabase Auth) ============ */
+    /* A cliente entra sempre com telefone + a senha que ela mesma criou.
+       Por dentro, o Supabase Auth usa um e-mail interno montado a partir do
+       telefone — a cliente nunca digita nem vê e-mail, e nenhuma senha fica
+       escrita neste código: quem confere a senha é o servidor do Supabase. */
+    function clientEmail(phone) { return "cliente" + digits(phone) + "@clientes.marialourenco.app"; }
+    function setAuthTab(which) {
+      $("authLoginForm").hidden = which !== "login";
+      $("authRegisterForm").hidden = which !== "register";
+      $("authTabLogin").classList.toggle("active", which === "login");
+      $("authTabRegister").classList.toggle("active", which === "register");
+      $("loginClientErr").style.display = "none";
+      $("regClientErr").style.display = "none";
+    }
+    $("authTabLogin").addEventListener("click", function () { setAuthTab("login"); });
+    $("authTabRegister").addEventListener("click", function () { setAuthTab("register"); });
+
+    function enterClient(user, silent) {
+      clientUser = user;
+      var md = (user && user.user_metadata) || {};
+      $("authOut").hidden = true;
+      $("authIn").hidden = false;
+      $("helloName").textContent = md.name || "cliente";
+      $("cName").value = md.name || "";
+      $("cPhone").value = md.phone || "";
+      $("cAddress").value = md.address || "";
+      updateHomeWarn();
+      myFetchKey = "";
+      renderMine();
+      if (!silent) toast("Bem-vinda! Agora é só escolher a técnica, o dia e o horário.", "ok");
+    }
+    function leaveClient() {
+      clientUser = null; clientToken = null; myRows = []; myFetchKey = "";
+      $("authIn").hidden = true;
+      $("authOut").hidden = false;
+      renderMine();
+    }
+    $("btnClientLogout").addEventListener("click", function () {
+      if (sbAuth) sbAuth.auth.signOut().catch(function () {});
+      leaveClient();
+    });
+    $("btnClientLogin").addEventListener("click", clientLogin);
+    $("liPass").addEventListener("keydown", function (e) { if (e.key === "Enter") clientLogin(); });
+    function clientLogin() {
+      var phone = $("liPhone").value.trim();
+      var pass = $("liPass").value;
+      if (digits(phone).length < 10 || !pass) { $("loginClientErr").style.display = "block"; return; }
+      if (!sbAuth) { toast("Não consegui abrir o login agora. Verifique a conexão e tente de novo.", "err"); return; }
+      $("loginClientErr").style.display = "none";
+      $("btnClientLogin").disabled = true;
+      sbAuth.auth.signInWithPassword({ email: clientEmail(phone), password: pass }).then(function (res) {
+        $("btnClientLogin").disabled = false;
+        if (res.error || !res.data || !res.data.session) { $("loginClientErr").style.display = "block"; return; }
+        clientToken = res.data.session.access_token;
+        enterClient(res.data.session.user, false);
+      }).catch(function () {
+        $("btnClientLogin").disabled = false;
+        $("loginClientErr").style.display = "block";
+      });
+    }
+    $("btnClientRegister").addEventListener("click", function () {
+      var name = $("rgName").value.trim();
+      var phone = $("rgPhone").value.trim();
+      var address = $("rgAddress").value.trim();
+      var pass = $("rgPass").value;
+      var err = $("regClientErr");
+      function fail(msg) { err.textContent = msg; err.style.display = "block"; }
+      if (!name || digits(phone).length < 10 || !address) { fail("Preencha nome, telefone e endereço para criar seu cadastro."); return; }
+      if (!pass || pass.length < 6) { fail("A senha precisa ter pelo menos 6 caracteres."); return; }
+      if (!sbAuth) { toast("Não consegui abrir o cadastro agora. Verifique a conexão e tente de novo.", "err"); return; }
+      err.style.display = "none";
+      $("btnClientRegister").disabled = true;
+      sbAuth.auth.signUp({
+        email: clientEmail(phone), password: pass,
+        options: { data: { name: name, phone: phone, address: address, role: "cliente" } }
+      }).then(function (res) {
+        if (res.error) {
+          $("btnClientRegister").disabled = false;
+          if (/already/i.test(res.error.message || "")) fail("Este telefone já tem cadastro. Toque em “Já tenho cadastro” e entre com o telefone e a sua senha.");
+          else fail("Não consegui criar o cadastro agora. Tente de novo em alguns segundos.");
+          return;
+        }
+        if (res.data && res.data.session) {
+          clientToken = res.data.session.access_token;
+          $("btnClientRegister").disabled = false;
+          enterClient(res.data.session.user, false);
+          toast("Cadastro criado! Você já está logada e pode agendar.", "ok");
+          return;
+        }
+        /* Cadastro criado, mas sem sessão imediata: entra com o login recém-criado */
+        sbAuth.auth.signInWithPassword({ email: clientEmail(phone), password: pass }).then(function (r2) {
+          $("btnClientRegister").disabled = false;
+          if (r2.error || !r2.data || !r2.data.session) { fail("Cadastro criado! Toque em “Já tenho cadastro” e entre com seu telefone e senha."); setAuthTab("login"); $("liPhone").value = phone; return; }
+          clientToken = r2.data.session.access_token;
+          enterClient(r2.data.session.user, false);
+          toast("Cadastro criado! Você já está logada e pode agendar.", "ok");
+        }).catch(function () {
+          $("btnClientRegister").disabled = false;
+          fail("Cadastro criado! Toque em “Já tenho cadastro” e entre com seu telefone e senha.");
+          setAuthTab("login"); $("liPhone").value = phone;
+        });
+      }).catch(function () {
+        $("btnClientRegister").disabled = false;
+        fail("Não consegui criar o cadastro agora. Tente de novo em alguns segundos.");
+      });
+    });
+
+    /* ============ Cliente: meus agendamentos (só os da conta logada) ============ */
     var myRows = [];
     var myFetchKey = "";
-    function fetchMine(k) {
-      var pat = digits($("cPhone").value).slice(-10);
-      sb("bookings?select=*&phone=like.*" + pat + "*&order=date.desc,time.desc").then(function (rows) {
-        myRows = (rows || []).filter(function (b) { return phoneKey(b.phone) === k; });
-        if (myFetchKey === k) renderMine();
+    function fetchMine() {
+      if (!clientUser) return;
+      /* Busca só os agendamentos da conta logada (user_id = ela), com a sessão dela */
+      sb("bookings?select=*&user_id=eq." + encodeURIComponent(clientUser.id) + "&order=date.desc,time.desc").then(function (rows) {
+        myRows = rows || [];
+        renderMine();
       }).catch(function () {});
     }
     function renderMine() {
       var box = $("myBookings");
-      var phone = $("cPhone").value;
-      if (digits(phone).length < 10) {
+      if (!clientUser) {
         myRows = []; myFetchKey = "";
-        box.innerHTML = '<div class="empty-note">Preencha seu telefone para ver seus agendamentos.</div>';
+        box.innerHTML = '<div class="empty-note">Entre na sua conta (passo 1) para ver seus agendamentos aqui.</div>';
         return;
       }
-      var k = phoneKey(phone);
-      if (myFetchKey !== k) { myFetchKey = k; fetchMine(k); }
-      var mine = myRows.filter(function (b) { return phoneKey(b.phone) === k; })
+      if (myFetchKey !== clientUser.id) { myFetchKey = clientUser.id; fetchMine(); }
+      var mine = myRows.slice()
         .sort(function (a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
-      if (!mine.length) { box.innerHTML = '<div class="empty-note">Nenhum agendamento encontrado para este telefone.</div>'; return; }
+      if (!mine.length) { box.innerHTML = '<div class="empty-note">Você ainda não tem agendamentos. Escolha a técnica, o dia e o horário acima para agendar o primeiro.</div>'; return; }
       box.innerHTML = "";
       mine.forEach(function (b) {
         var div = document.createElement("div");
@@ -1097,8 +1241,7 @@
       });
       box.appendChild(del);
     }
-    $("cPhone").addEventListener("input", renderMine);
-    $("cName").addEventListener("input", function () {});
+
 
     /* ============ Avaliações ============ */
     function starSvg() {
@@ -1129,7 +1272,7 @@
     }
     $("btnReview").addEventListener("click", function () {
       var c = clientData();
-      if (!c.name || digits(c.phone).length < 10) { toast("Preencha nome e telefone no passo 1 para avaliar.", "err"); return; }
+      if (!c.name || digits(c.phone).length < 10) { toast("Entre na sua conta no passo 1 para avaliar.", "err"); return; }
       var rv = { id: uid("rv"), name: c.name, phone: c.phone, stars: myStars, text: $("revText").value.trim(), date: dstr(new Date()) };
       sb("reviews", { method: "POST", body: rv }).then(function () {
         reviews.unshift(rv);
@@ -1197,6 +1340,7 @@
           return;
         }
         accessToken = res.data.session.access_token;
+        if (clientUser) leaveClient();
         enterPanel(false);
       }).catch(function () {
         $("btnLogin").disabled = false;
@@ -1209,18 +1353,36 @@
     });
     /* Sessão salva: se a Maria já entrou neste aparelho, o painel abre direto com a
        sessão autenticada dela; sem sessão válida, fica só a tela de entrar. */
+    function applySession(session) {
+      if (!session || !session.user) return;
+      var email = (session.user.email || "").toLowerCase();
+      if (email === MARIA_EMAIL.toLowerCase()) {
+        accessToken = session.access_token;
+        if (!mariaIn) enterPanel(true);
+      } else {
+        /* Sessão de cliente: restaura a conta dela neste aparelho */
+        clientToken = session.access_token;
+        if (!clientUser || clientUser.id !== session.user.id) enterClient(session.user, true);
+      }
+    }
     function restoreSession() {
       if (!sbAuth) return;
       sbAuth.auth.getSession().then(function (res) {
         var s = res && res.data && res.data.session;
-        if (s && s.access_token) {
-          accessToken = s.access_token;
-          if (!mariaIn) enterPanel(true);
-        }
+        if (s) applySession(s);
       }).catch(function () {});
       sbAuth.auth.onAuthStateChange(function (event, session) {
-        accessToken = session ? session.access_token : null;
-        if (!session && mariaIn) leavePanel();
+        if (!session) {
+          accessToken = null;
+          if (mariaIn) leavePanel();
+          if (clientUser) leaveClient();
+          return;
+        }
+        if (session.user && (session.user.email || "").toLowerCase() === MARIA_EMAIL.toLowerCase()) {
+          accessToken = session.access_token;
+        } else {
+          clientToken = session.access_token;
+        }
       });
     }
 
