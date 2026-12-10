@@ -1,0 +1,1396 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Maria Lourenço Cílios — Agendamento</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,800;1,500&family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --pink:#FF9ECF; --pink-light:#FFB8DD; --pink-hot:#FF7AB8; --pink-deep:#E754A0;
+        --gold:#FFC83D; --gold-dark:#D4A017;
+        --bg:#FFF5FA; --card:#FFFFFF; --card2:#FFF0F7;
+        --ink:#3A2A33; --ink-soft:#7A5A6B; --line:#F6CFE2;
+        --ok:#1E9E6A; --warn:#E8930C; --bad:#D6455B;
+        --grad:linear-gradient(120deg,var(--pink-hot),var(--pink) 45%,var(--gold));
+        --shadow:0 10px 30px rgba(231,84,160,.14);
+        --radius:20px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#221118; --card:#311824; --card2:#3B1E2E;
+          --ink:#FBE9F3; --ink-soft:#D9A8C0; --line:#5A3049;
+          --shadow:0 10px 30px rgba(0,0,0,.45);
+        }
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Jost",system-ui,sans-serif; font-size:16px; line-height:1.45;
+        padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+      }
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){ min-height:2.25rem; }
+      .wrap{ max-width:1060px; margin:0 auto; padding:0 16px 64px; }
+
+      /* ---------- Hero ---------- */
+      .hero{
+        margin:18px 0 0; border-radius:28px; padding:34px 26px 30px; text-align:center;
+        background:var(--grad); color:#fff; position:relative; overflow:hidden;
+        box-shadow:var(--shadow);
+      }
+      .hero::after{
+        content:""; position:absolute; inset:0;
+        background:radial-gradient(circle at 85% 15%, rgba(255,255,255,.35), transparent 42%),
+                   radial-gradient(circle at 8% 90%, rgba(255,255,255,.22), transparent 40%);
+        pointer-events:none;
+      }
+      .hero .brand{
+        font-family:"Playfair Display",serif; font-weight:800; font-size:clamp(2rem,6vw,3.2rem);
+        letter-spacing:.5px; margin:0; text-shadow:0 2px 14px rgba(160,40,100,.35); position:relative; z-index:1;
+      }
+      .hero .sub{ margin:6px 0 0; font-size:clamp(1rem,2.6vw,1.2rem); font-weight:500; letter-spacing:2.5px; text-transform:uppercase; position:relative; z-index:1; }
+      .hero .city{ margin:8px 0 0; font-weight:300; position:relative; z-index:1; }
+      .promo-badge{
+        display:none; margin:16px auto 0; background:#fff; color:var(--pink-deep);
+        font-weight:700; padding:9px 18px; border-radius:999px; width:fit-content;
+        box-shadow:0 6px 18px rgba(160,40,100,.25); position:relative; z-index:1; font-size:.98rem;
+      }
+      .promo-badge.show{ display:block; }
+      .promo-badge b{ color:var(--gold-dark); }
+
+      /* ---------- Tabs ---------- */
+      .tabs{ display:flex; gap:10px; margin:20px 0 6px; }
+      .tabs button{
+        flex:1; border:2px solid var(--line); background:var(--card); color:var(--ink);
+        border-radius:999px; padding:12px 10px; font-family:inherit; font-size:1.02rem; font-weight:600; cursor:pointer;
+      }
+      .tabs button.active{ background:var(--grad); color:#fff; border-color:transparent; box-shadow:var(--shadow); }
+
+      /* ---------- Sections / cards ---------- */
+      section.block{ margin-top:22px; }
+      .block h2{
+        font-family:"Playfair Display",serif; font-size:1.45rem; margin:0 0 4px; color:var(--ink);
+        display:flex; align-items:center; gap:10px;
+      }
+      .block h2 .n{
+        width:30px; height:30px; flex:0 0 30px; border-radius:50%; background:var(--grad); color:#fff;
+        display:inline-flex; align-items:center; justify-content:center; font-family:"Jost",sans-serif; font-size:.95rem; font-weight:700;
+      }
+      .block .hint{ color:var(--ink-soft); margin:0 0 12px; font-size:.95rem; }
+      .card{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow); }
+
+      label.f{ display:block; font-weight:600; margin:0 0 6px; font-size:.95rem; }
+      .field{ margin-bottom:14px; }
+      input[type="text"],input[type="tel"],input[type="password"],input[type="number"],input[type="date"],input[type="time"],select,textarea{
+        width:100%; padding:11px 13px; border:1.5px solid var(--line); border-radius:12px;
+        background:var(--card); color:var(--ink); font-family:inherit; font-size:1rem;
+      }
+      textarea{ min-height:84px; resize:vertical; }
+      input:focus,select:focus,textarea:focus{ outline:2px solid var(--pink); outline-offset:1px; border-color:var(--pink); }
+
+      /* services */
+      .svc-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:12px; }
+      .svc{
+        text-align:left; border:2px solid var(--line); background:var(--card); border-radius:16px; padding:14px 16px; cursor:pointer;
+        font-family:inherit; color:var(--ink); width:100%;
+      }
+      .svc.sel{ border-color:var(--pink-hot); background:var(--card2); box-shadow:var(--shadow); }
+      .svc .nm{ font-weight:700; font-size:1.05rem; display:block; }
+      .svc .dt{ color:var(--ink-soft); font-size:.88rem; display:block; margin-top:2px; }
+      .svc .pr{ margin-top:8px; display:flex; align-items:baseline; gap:8px; }
+      .svc .pr .now{ font-weight:700; color:var(--pink-deep); font-size:1.15rem; }
+      .svc .pr .was{ color:var(--ink-soft); text-decoration:line-through; font-size:.9rem; }
+      .svc .pr .tag{ background:var(--gold); color:#5C4300; font-size:.72rem; font-weight:700; padding:2px 8px; border-radius:999px; }
+
+      /* days & slots */
+      .days{ display:flex; gap:8px; flex-wrap:wrap; }
+      .day-chip{
+        border:2px solid var(--line); background:var(--card); color:var(--ink); border-radius:14px;
+        padding:8px 12px; cursor:pointer; font-family:inherit; text-align:center; min-width:76px;
+      }
+      .day-chip.sel{ border-color:var(--pink-hot); background:var(--card2); }
+      .day-chip .dw{ display:block; font-size:.78rem; color:var(--ink-soft); text-transform:uppercase; letter-spacing:1px; }
+      .day-chip .dn{ display:block; font-weight:700; font-size:1.05rem; }
+      .day-chip .dm{ display:block; font-size:.78rem; color:var(--ink-soft); }
+      .slots{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+      .slot{
+        border:2px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px;
+        padding:9px 18px; font-family:inherit; font-weight:600; cursor:pointer; font-size:1rem;
+      }
+      .slot.sel{ background:var(--grad); color:#fff; border-color:transparent; }
+      .empty-note{ color:var(--ink-soft); background:var(--card2); border:1px dashed var(--line); border-radius:12px; padding:12px 14px; }
+
+      /* payment */
+      .pay-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+      .pay{
+        border:2px solid var(--line); border-radius:16px; padding:14px 8px; text-align:center; cursor:pointer; background:var(--card);
+        font-weight:600; display:flex; flex-direction:column; align-items:center; gap:6px;
+      }
+      .pay input{ position:absolute; opacity:0; pointer-events:none; }
+      .pay.sel{ border-color:var(--pink-hot); background:var(--card2); }
+      .pay svg{ width:26px; height:26px; }
+
+      .btn{
+        border:none; border-radius:999px; padding:14px 26px; font-family:inherit; font-size:1.05rem; font-weight:700;
+        cursor:pointer; background:var(--grad); color:#fff; box-shadow:var(--shadow); min-height:52px;
+      }
+      .btn:disabled{ opacity:.55; cursor:not-allowed; }
+      .btn.ghost{ background:var(--card); color:var(--ink); border:2px solid var(--line); box-shadow:none; }
+      .btn.small{ padding:9px 18px; font-size:.92rem; min-height:42px; }
+      .btn.ok{ background:linear-gradient(120deg,#25B87C,#1E9E6A); }
+      .btn.bad{ background:linear-gradient(120deg,#E56A7E,#D6455B); }
+      .btn.wa{ background:linear-gradient(120deg,#3ED06F,#1FA855); }
+      .summary{ display:grid; gap:6px; font-size:1rem; }
+      .summary .row{ display:flex; justify-content:space-between; gap:14px; border-bottom:1px dashed var(--line); padding:6px 0; }
+      .summary .row span:first-child{ color:var(--ink-soft); }
+      .summary .row b{ text-align:right; }
+      .summary .total b{ color:var(--pink-deep); font-size:1.25rem; }
+
+      .status{ display:inline-block; padding:3px 12px; border-radius:999px; font-size:.8rem; font-weight:700; }
+      .status.aguardando{ background:#FFF3D6; color:#8A5E00; }
+      .status.confirmado{ background:#DFF7EA; color:#0E6B45; }
+      .status.recusado{ background:#FDE3E8; color:#9C2233; }
+
+      .bk{ border:1px solid var(--line); border-radius:16px; padding:14px 16px; background:var(--card); margin-bottom:12px; }
+      .bk .top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; }
+      .bk .who{ font-weight:700; font-size:1.08rem; }
+      .bk .svc-name{ color:var(--ink-soft); }
+      .bk .hl{ display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin:12px 0; }
+      .bk .hl div{ background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:9px 12px; }
+      .bk .hl small{ display:block; color:var(--ink-soft); font-size:.74rem; text-transform:uppercase; letter-spacing:1px; }
+      .bk .hl b{ font-size:1.02rem; word-break:break-word; }
+      .bk .actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+      .bk .meta{ color:var(--ink-soft); font-size:.92rem; }
+
+      /* stars */
+      .stars{ display:flex; gap:4px; }
+      .stars button{ background:none; border:none; cursor:pointer; padding:6px; min-height:44px; min-width:44px; }
+      .stars svg{ width:30px; height:30px; fill:#E9C6D8; }
+      .stars button.on svg{ fill:var(--gold); stroke:var(--gold-dark); }
+      .review{ border-bottom:1px dashed var(--line); padding:10px 0; }
+      .review:last-child{ border-bottom:none; }
+      .review .st{ color:var(--gold-dark); letter-spacing:2px; }
+
+      /* panel */
+      .login-card{ max-width:420px; margin:26px auto; }
+      .cal-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+      .cal-head .ttl{ font-family:"Playfair Display",serif; font-size:1.3rem; font-weight:700; text-transform:capitalize; }
+      .seg{ display:flex; background:var(--card2); border:1px solid var(--line); border-radius:999px; padding:4px; gap:4px; }
+      .seg button{ border:none; background:transparent; font-family:inherit; font-weight:600; padding:8px 16px; border-radius:999px; cursor:pointer; color:var(--ink); min-height:40px; }
+      .seg button.active{ background:var(--grad); color:#fff; }
+      .nav-btns{ display:flex; gap:6px; }
+      .nav-btns button{ border:2px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:8px 14px; font-family:inherit; font-weight:600; cursor:pointer; min-height:40px; }
+      .day-total{ background:var(--grad); color:#fff; border-radius:16px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:6px; }
+      .day-total b{ font-size:1.3rem; }
+      .week-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:8px; }
+      .week-col{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px; min-height:120px; }
+      .week-col.today{ border-color:var(--pink-hot); }
+      .week-col h4{ margin:0 0 8px; font-size:.85rem; text-transform:capitalize; color:var(--ink-soft); }
+      .mini{ background:var(--card2); border-radius:10px; padding:7px 9px; margin-bottom:6px; font-size:.82rem; cursor:pointer; border:1px solid var(--line); }
+      .mini b{ display:block; font-size:.86rem; }
+      .month-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+      .month-grid .dow{ text-align:center; font-size:.78rem; color:var(--ink-soft); text-transform:uppercase; letter-spacing:1px; padding:4px 0; }
+      .mcell{ background:var(--card); border:1px solid var(--line); border-radius:12px; min-height:74px; padding:7px 8px; cursor:pointer; text-align:left; font-family:inherit; color:var(--ink); width:100%; }
+      .mcell.off{ opacity:.35; cursor:default; }
+      .mcell.today{ border-color:var(--pink-hot); border-width:2px; }
+      .mcell .d{ font-weight:700; }
+      .mcell .cnt{ display:block; font-size:.76rem; color:var(--pink-deep); font-weight:700; margin-top:3px; }
+      .mcell .tot{ display:block; font-size:.74rem; color:var(--ink-soft); }
+      @media (max-width:720px){
+        .week-grid{ grid-template-columns:1fr; }
+        .mcell{ min-height:58px; padding:5px 6px; }
+        .mcell .tot{ display:none; }
+        .pay-grid{ grid-template-columns:1fr 1fr 1fr; }
+      }
+
+      table.edit{ width:100%; border-collapse:collapse; }
+      table.edit th, table.edit td{ padding:8px 6px; border-bottom:1px solid var(--line); text-align:left; font-size:.95rem; vertical-align:middle; }
+      table.edit input{ padding:8px 10px; }
+      .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+      @media (max-width:640px){ .grid2{ grid-template-columns:1fr; } }
+      .chk-days{ display:flex; gap:8px; flex-wrap:wrap; }
+      .chk-days label{ border:2px solid var(--line); border-radius:999px; padding:9px 14px; cursor:pointer; font-weight:600; display:inline-flex; align-items:center; min-height:44px; }
+      .chk-days input{ accent-color:var(--pink-hot); width:18px; height:18px; margin-right:6px; }
+
+      .alert-new{
+        display:none; background:linear-gradient(120deg,#3ED06F,#1FA855); color:#fff; border-radius:16px;
+        padding:14px 18px; font-weight:700; margin-bottom:14px; align-items:center; gap:10px;
+      }
+      .alert-new.show{ display:flex; }
+
+      /* toast */
+      #toasts{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 18px); z-index:60; display:flex; flex-direction:column; gap:8px; width:min(92vw,430px); }
+      .toast{ background:var(--ink); color:var(--bg); border-radius:14px; padding:13px 16px; font-weight:600; box-shadow:0 12px 30px rgba(0,0,0,.3); }
+      .toast.ok{ background:#1E9E6A; color:#fff; }
+      .toast.err{ background:#D6455B; color:#fff; }
+
+      /* modal */
+      .modal-bg{ position:fixed; inset:0; background:rgba(58,42,51,.55); display:none; align-items:flex-end; justify-content:center; z-index:50; padding:14px; }
+      .modal-bg.show{ display:flex; }
+      .modal{ background:var(--card); border-radius:24px; max-width:460px; width:100%; max-height:92vh; overflow:auto; padding:22px; text-align:center; }
+      .modal img{ width:100%; border-radius:16px; box-shadow:var(--shadow); }
+      .conn-err{ background:#FDE3E8; color:#9C2233; border-radius:12px; padding:12px 14px; font-weight:600; display:none; margin-bottom:12px; }
+      .conn-err.show{ display:block; }
+      .foot{ text-align:center; color:var(--ink-soft); margin-top:34px; font-size:.9rem; }
+      .foot .heart{ color:var(--pink-hot); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <h1 class="brand">Maria Lourenço</h1>
+        <p class="sub">Cílios</p>
+        <p class="city">Extensão de cílios · Caraguatatuba · Terça a sábado, 08h às 18h</p>
+        <div class="promo-badge" id="promoBadge"></div>
+      </header>
+
+      <nav class="tabs" aria-label="Páginas do site">
+        <button id="tabClient" class="active" type="button">Agendar horário</button>
+        <button id="tabMaria" type="button">Área da Maria</button>
+      </nav>
+
+      <!-- ================= PÁGINA DA CLIENTE ================= -->
+      <main id="viewClient">
+        <div class="conn-err" id="connErr">Não consegui conectar ao banco de agendamentos agora. Toque em “Tentar de novo” em alguns segundos. <button class="btn small ghost" id="retryConn" type="button" style="margin-left:8px">Tentar de novo</button></div>
+
+        <section class="block">
+          <h2><span class="n">1</span> Seus dados</h2>
+          <p class="hint">Preencha uma vez — é com esses dados que a Maria confirma o seu horário.</p>
+          <div class="card">
+            <div class="field"><label class="f" for="cName">Nome completo *</label><input type="text" id="cName" autocomplete="name" placeholder="Seu nome" /></div>
+            <div class="field"><label class="f" for="cPhone">Telefone / WhatsApp *</label><input type="tel" id="cPhone" autocomplete="tel" placeholder="(12) 99999-9999" /></div>
+            <div class="field" style="margin-bottom:0"><label class="f" for="cAddress">Endereço *</label><input type="text" id="cAddress" autocomplete="street-address" placeholder="Rua, número, bairro" /></div>
+          </div>
+        </section>
+
+        <section class="block">
+          <h2><span class="n">2</span> Escolha a técnica</h2>
+          <p class="hint">Valores e durações atualizados pela Maria.</p>
+          <div class="svc-grid" id="svcGrid"><div class="empty-note">Carregando técnicas…</div></div>
+        </section>
+
+        <section class="block">
+          <h2><span class="n">3</span> Dia e horário</h2>
+          <p class="hint">No máximo 2 agendamentos por dia, com pelo menos 5 horas entre uma aplicação e outra. Horário já agendado some da lista.</p>
+          <div class="card">
+            <div class="days" id="dayChips"></div>
+            <div class="slots" id="slotBox"></div>
+          </div>
+        </section>
+
+        <section class="block">
+          <h2><span class="n">4</span> Pagamento</h2>
+          <p class="hint">Você paga somente no dia, no estúdio. Não precisa de sinal para agendar.</p>
+          <div class="pay-grid" id="payGrid">
+            <label class="pay sel" data-pay="Cartão">
+              <input type="radio" name="pay" value="Cartão" checked />
+              <svg viewBox="0 0 24 24" fill="none" stroke="#E754A0" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              Cartão
+            </label>
+            <label class="pay" data-pay="Pix">
+              <input type="radio" name="pay" value="Pix" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="#E754A0" stroke-width="1.8"><path d="M12 2l7 10-7 10L5 12z"/><path d="M8.5 8.5L12 12l3.5-3.5M8.5 15.5L12 12l3.5 3.5"/></svg>
+              Pix
+            </label>
+            <label class="pay" data-pay="Dinheiro">
+              <input type="radio" name="pay" value="Dinheiro" />
+              <svg viewBox="0 0 24 24" fill="none" stroke="#E754A0" stroke-width="1.8"><rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="12" cy="12" r="3"/></svg>
+              Dinheiro
+            </label>
+          </div>
+          <p class="hint" id="pixHint" style="display:none;margin-top:10px"></p>
+        </section>
+
+        <section class="block">
+          <h2><span class="n">5</span> Confirmar agendamento</h2>
+          <div class="card">
+            <div class="summary" id="bookSummary"><p class="hint" style="margin:0">Escolha a técnica, o dia e o horário para ver o resumo aqui.</p></div>
+            <button class="btn" id="btnBook" type="button" style="width:100%;margin-top:16px" disabled>Confirmar agendamento</button>
+          </div>
+        </section>
+
+        <section class="block">
+          <h2>Meus agendamentos</h2>
+          <p class="hint">Os horários que você agendou com o telefone acima aparecem aqui, com a confirmação da Maria.</p>
+          <div id="myBookings"><div class="empty-note">Preencha seu telefone para ver seus agendamentos.</div></div>
+        </section>
+
+        <section class="block">
+          <h2>Avaliações</h2>
+          <div class="card">
+            <div id="reviewList"><p class="hint">Carregando avaliações…</p></div>
+            <hr style="border:none;border-top:1px dashed var(--line);margin:16px 0" />
+            <label class="f">Avalie seu atendimento</label>
+            <div class="stars" id="starBox"></div>
+            <div class="field" style="margin-top:10px"><textarea id="revText" placeholder="Conte como foi seu atendimento (opcional)"></textarea></div>
+            <button class="btn small" id="btnReview" type="button">Enviar avaliação</button>
+          </div>
+        </section>
+      </main>
+
+      <!-- ================= PAINEL DA MARIA ================= -->
+      <main id="viewMaria" hidden>
+        <div id="loginBox">
+          <div class="card login-card">
+            <h2 style="font-family:'Playfair Display',serif;margin:0 0 6px">Área da Maria</h2>
+            <p class="hint">Entre com seu usuário e senha para ver e aprovar os agendamentos.</p>
+            <div class="field"><label class="f" for="lgUser">Usuário</label><input type="text" id="lgUser" autocomplete="username" placeholder="maria" /></div>
+            <div class="field"><label class="f" for="lgPass">Senha</label><input type="password" id="lgPass" autocomplete="current-password" placeholder="Sua senha" /></div>
+            <p class="hint" id="loginErr" style="color:var(--bad);display:none;font-weight:600">Usuário ou senha incorretos. Tente de novo.</p>
+            <button class="btn" id="btnLogin" type="button" style="width:100%">Entrar no painel</button>
+          </div>
+        </div>
+
+        <div id="panelBox" hidden>
+          <div class="alert-new" id="newAlert">Novo agendamento esperando sua aprovação!</div>
+
+          <section class="block" style="margin-top:8px">
+            <div class="cal-head">
+              <div class="seg" role="group" aria-label="Visão do calendário">
+                <button type="button" data-view="day" class="active">Dia</button>
+                <button type="button" data-view="week">Semana</button>
+                <button type="button" data-view="month">Mês</button>
+              </div>
+              <div class="nav-btns">
+                <button type="button" id="calPrev">‹ Anterior</button>
+                <button type="button" id="calToday">Hoje</button>
+                <button type="button" id="calNext">Próximo ›</button>
+              </div>
+            </div>
+            <div class="cal-head"><span class="ttl" id="calTitle"></span>
+              <button class="btn small ghost" id="btnLogout" type="button">Sair do painel</button>
+            </div>
+            <div id="calBody"></div>
+          </section>
+
+          <section class="block">
+            <h2>Esperando aprovação</h2>
+            <p class="hint">Aceite ou recuse — ao recusar, o horário volta a ficar livre para outra cliente.</p>
+            <div id="pendingList"></div>
+          </section>
+
+          <section class="block">
+            <h2>Técnicas e preços</h2>
+            <p class="hint">Tudo que você salvar aqui aparece na hora na página da cliente.</p>
+            <div class="card">
+              <div style="overflow-x:auto">
+              <table class="edit">
+                <thead><tr><th>Técnica</th><th>Duração (min)</th><th>Preço (R$)</th><th></th><th></th></tr></thead>
+                <tbody id="svcAdminBody"></tbody>
+              </table>
+              </div>
+              <div class="grid2" style="margin-top:14px">
+                <div class="field"><label class="f" for="newSvcName">Nova técnica</label><input type="text" id="newSvcName" placeholder="Nome da técnica" /></div>
+                <div class="field"><label class="f" for="newSvcDur">Duração (min)</label><input type="number" id="newSvcDur" min="10" step="5" placeholder="120" /></div>
+                <div class="field"><label class="f" for="newSvcPrice">Preço (R$)</label><input type="number" id="newSvcPrice" min="0" step="1" placeholder="150" /></div>
+                <div class="field" style="display:flex;align-items:flex-end"><button class="btn small" id="btnAddSvc" type="button" style="width:100%">Adicionar técnica</button></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="block">
+            <h2>Configurações do estúdio</h2>
+            <div class="card">
+              <div class="grid2">
+                <div class="field"><label class="f" for="setPix">Chave Pix</label><input type="text" id="setPix" placeholder="Sua chave Pix" /></div>
+                <div class="field"><label class="f" for="setWhats">Seu WhatsApp (com DDD)</label><input type="tel" id="setWhats" placeholder="5512981588127" /></div>
+                <div class="field"><label class="f" for="setPromoEnd">Promoção válida até</label><input type="date" id="setPromoEnd" /></div>
+                <div class="field"><label class="f" for="setPromoPrice">Preço da promoção (R$)</label><input type="number" id="setPromoPrice" min="0" step="1" /></div>
+                <div class="field"><label class="f" for="setOpen">Abre às</label><input type="time" id="setOpen" /></div>
+                <div class="field"><label class="f" for="setClose">Fecha às</label><input type="time" id="setClose" /></div>
+                <div class="field"><label class="f" for="setLunchS">Almoço — início</label><input type="time" id="setLunchS" /></div>
+                <div class="field"><label class="f" for="setLunchE">Almoço — fim</label><input type="time" id="setLunchE" /></div>
+                <div class="field"><label class="f" for="setStep">Intervalo entre horários (min)</label><input type="number" id="setStep" min="15" step="15" /></div>
+              </div>
+              <div class="field"><label class="f">Dias de trabalho</label><div class="chk-days" id="workDaysBox"></div></div>
+              <button class="btn" id="btnSaveSettings" type="button">Salvar configurações</button>
+            </div>
+          </section>
+
+          <section class="block">
+            <h2>Clientes bloqueadas</h2>
+            <div class="card">
+              <div id="blockedList"></div>
+              <div class="grid2" style="margin-top:10px">
+                <div class="field" style="margin:0"><label class="f" for="blockPhone">Bloquear telefone</label><input type="tel" id="blockPhone" placeholder="(12) 99999-9999" /></div>
+                <div class="field" style="margin:0;display:flex;align-items:flex-end"><button class="btn small bad" id="btnBlock" type="button" style="width:100%">Bloquear</button></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="block">
+            <h2>Avaliações das clientes</h2>
+            <div class="card"><div id="adminReviews"></div></div>
+          </section>
+
+          <section class="block">
+            <h2>Notificações</h2>
+            <div class="card"><div id="notifList"></div></div>
+          </section>
+
+          <section class="block">
+            <h2>Pedidos de remoção de dados</h2>
+            <div class="card"><div id="delList"></div></div>
+          </section>
+
+          <section class="block">
+            <h2>Resposta automática do WhatsApp</h2>
+            <div class="card">
+              <p class="hint">Texto pronto para colar na resposta automática do seu WhatsApp Business — assim a cliente recebe a orientação na hora e agenda por aqui.</p>
+              <textarea id="autoReply">Olá! Obrigada pela mensagem. Para agendar seu horário de cílios com a Maria Lourenço, é só entrar no link de agendamento e escolher a técnica, o dia e o horário que você prefere. É rapidinho e você paga só no dia, no estúdio. Te espero!</textarea>
+              <button class="btn small" id="btnCopyReply" type="button" style="margin-top:10px">Copiar mensagem</button>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <p class="foot">Maria Lourenço Cílios · Caraguatatuba <span class="heart">♥</span> Agendamento online</p>
+    </div>
+
+    <!-- Modal do banner -->
+    <div class="modal-bg" id="bannerModal">
+      <div class="modal">
+        <h2 style="font-family:'Playfair Display',serif;margin:0 0 4px">Agendamento feito!</h2>
+        <p class="hint">Seu horário já está salvo e aparece no painel da Maria. Agora envie o banner pelo WhatsApp para ela ver na hora:</p>
+        <img id="bannerImg" alt="Banner do agendamento com nome, dia, horário, técnica e valor" />
+        <button class="btn wa" id="btnShareBanner" type="button" style="width:100%;margin-top:16px">Enviar pelo WhatsApp</button>
+        <button class="btn ghost" id="btnCloseBanner" type="button" style="width:100%;margin-top:10px">Fechar</button>
+      </div>
+    </div>
+
+    <div id="toasts" aria-live="polite"></div>
+
+    <script>
+    /* ============ Supabase (API REST) ============ */
+    var SB_URL = "https://ejfegjtwnqaltozityvr.supabase.co";
+    var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVqZmVnanR3bnFhbHRveml0eXZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTE0NTMsImV4cCI6MjExMjQ4NzQ1M30.sUQe6WEUABCx4digRpEpYHtJrA2TCyak5hqwQrhQKzY";
+    var MARIA_USER = "maria";
+    var MARIA_PASS = "maria2026";
+
+    function sb(path, opts) {
+      opts = opts || {};
+      var headers = {
+        "apikey": SB_KEY,
+        "Authorization": "Bearer " + SB_KEY,
+        "Content-Type": "application/json"
+      };
+      if (opts.prefer) headers["Prefer"] = opts.prefer;
+      return fetch(SB_URL + "/rest/v1/" + path, {
+        method: opts.method || "GET",
+        headers: headers,
+        body: opts.body ? JSON.stringify(opts.body) : undefined
+      }).then(function (r) {
+        if (!r.ok) {
+          return r.text().then(function (t) { throw new Error("Supabase " + r.status + ": " + t); });
+        }
+        return r.text().then(function (t) { return t ? JSON.parse(t) : null; });
+      });
+    }
+
+    /* ============ Helpers ============ */
+    function $(id) { return document.getElementById(id); }
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    function money(v) {
+      return "R$ " + Number(v || 0).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+    function digits(s) { return String(s || "").replace(/\D/g, ""); }
+    function uid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    function dstr(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+    function parseD(s) { var p = String(s).split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+    function fmtDate(s) {
+      var d = parseD(s);
+      var wd = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"][d.getDay()];
+      return pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear() + " (" + wd + ")";
+    }
+    function toMin(t) { var p = String(t || "0:0").split(":"); return (+p[0]) * 60 + (+p[1] || 0); }
+    function toTime(m) { return pad(Math.floor(m / 60)) + ":" + pad(m % 60); }
+    function toast(msg, kind) {
+      var t = document.createElement("div");
+      t.className = "toast" + (kind ? " " + kind : "");
+      t.textContent = msg;
+      $("toasts").appendChild(t);
+      setTimeout(function () { t.remove(); }, 4200);
+    }
+    function statusLabel(s) {
+      return s === "confirmado" ? "Confirmado" : (s === "recusado" ? "Recusado" : "Aguardando confirmação");
+    }
+
+    /* ============ Estado ============ */
+    var SETTINGS = {
+      id: 1, promo_end: "2026-12-17", promo_price: 100, maria_whatsapp: "5512981588127",
+      pix_key: "", work_days: [2, 3, 4, 5, 6], open_time: "08:00", close_time: "18:00",
+      lunch_start: "12:00", lunch_end: "13:00", step_minutes: 60
+    };
+    var services = [];
+    var allBookings = [];
+    var blockedPhones = [];
+    var reviews = [];
+    var sel = { service: null, date: null, time: null, payment: "Cartão" };
+    var myStars = 5;
+    var mariaIn = false;
+    var calView = "day";
+    var calCursor = new Date(); calCursor.setHours(0, 0, 0, 0);
+    var knownPending = null;
+    var pollTimer = null;
+    var lastBanner = null; // {blob, booking}
+
+    function promoActive(dateStr) { return dateStr && SETTINGS.promo_end && dateStr <= SETTINGS.promo_end; }
+    function priceFor(svc, dateStr) { return promoActive(dateStr) ? Number(SETTINGS.promo_price) : Number(svc.price); }
+    function phoneKey(p) { var d = digits(p); return d.length > 11 ? d.slice(-11) : d; }
+    function isBlocked(phone) {
+      var k = phoneKey(phone);
+      return blockedPhones.some(function (b) { return phoneKey(b.phone) === k && k.length >= 10; });
+    }
+
+    /* ============ Carga inicial ============ */
+    function loadAll() {
+      return Promise.all([
+        sb("services?select=*&order=name"),
+        sb("settings?select=*&id=eq.1"),
+        sb("bookings?select=*&order=date,time"),
+        sb("blocked_phones?select=*"),
+        sb("reviews?select=*&order=date.desc&limit=30")
+      ]).then(function (res) {
+        services = res[0] || [];
+        if (res[1] && res[1][0]) SETTINGS = Object.assign(SETTINGS, res[1][0]);
+        allBookings = res[2] || [];
+        blockedPhones = res[3] || [];
+        reviews = res[4] || [];
+        $("connErr").classList.remove("show");
+        renderAll();
+      }).catch(function (e) {
+        console.error(e);
+        $("connErr").classList.add("show");
+        renderAll();
+      });
+    }
+
+    function renderAll() {
+      renderPromo();
+      renderServices();
+      renderDays();
+      renderReviews($("reviewList"), true);
+      renderMine();
+      if (mariaIn) renderPanel();
+    }
+
+    function renderPromo() {
+      var today = dstr(new Date());
+      var b = $("promoBadge");
+      if (SETTINGS.promo_end && today <= SETTINGS.promo_end) {
+        var d = parseD(SETTINGS.promo_end);
+        b.innerHTML = "Promoção: qualquer técnica por <b>" + money(SETTINGS.promo_price) + "</b> até " + pad(d.getDate()) + "/" + pad(d.getMonth() + 1);
+        b.classList.add("show");
+      } else { b.classList.remove("show"); }
+    }
+
+    /* ============ Cliente: serviços ============ */
+    function renderServices() {
+      var g = $("svcGrid");
+      if (!services.length) {
+        g.innerHTML = '<div class="empty-note">Nenhuma técnica carregada. Verifique a conexão e toque em “Tentar de novo”.</div>';
+        return;
+      }
+      g.innerHTML = "";
+      services.forEach(function (s) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "svc" + (sel.service && sel.service.id === s.id ? " sel" : "");
+        var promo = promoActive(sel.date || dstr(new Date()));
+        var priceHtml = promo
+          ? '<span class="now">' + money(SETTINGS.promo_price) + '</span><span class="was">' + money(s.price) + '</span><span class="tag">PROMO</span>'
+          : '<span class="now">' + money(s.price) + '</span>';
+        btn.innerHTML = '<span class="nm">' + esc(s.name) + '</span><span class="dt">Duração: ' + esc(s.duration) + ' min</span><span class="pr">' + priceHtml + "</span>";
+        btn.addEventListener("click", function () {
+          sel.service = s; sel.time = null;
+          renderServices(); renderSlots(); renderSummary();
+        });
+        g.appendChild(btn);
+      });
+      var pix = $("pixHint");
+      if (SETTINGS.pix_key) {
+        pix.style.display = "block";
+        pix.innerHTML = "Chave Pix da Maria (para pagar no dia, se escolher Pix): <b>" + esc(SETTINGS.pix_key) + "</b>";
+      } else { pix.style.display = "none"; }
+    }
+
+    /* ============ Cliente: dias e horários ============ */
+    function nextDays() {
+      var out = [], d = new Date(); d.setHours(0, 0, 0, 0);
+      var guard = 0;
+      while (out.length < 14 && guard < 40) {
+        if ((SETTINGS.work_days || []).indexOf(d.getDay()) >= 0) out.push(new Date(d));
+        d.setDate(d.getDate() + 1); guard++;
+      }
+      return out;
+    }
+    function renderDays() {
+      var box = $("dayChips");
+      var days = nextDays();
+      if (!sel.date || days.map(dstr).indexOf(sel.date) < 0) sel.date = days.length ? dstr(days[0]) : null;
+      box.innerHTML = "";
+      var wds = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+      var mos = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+      days.forEach(function (d) {
+        var ds = dstr(d);
+        var c = document.createElement("button");
+        c.type = "button";
+        c.className = "day-chip" + (ds === sel.date ? " sel" : "");
+        c.innerHTML = '<span class="dw">' + wds[d.getDay()] + '</span><span class="dn">' + d.getDate() + '</span><span class="dm">' + mos[d.getMonth()] + "</span>";
+        c.addEventListener("click", function () { sel.date = ds; sel.time = null; renderDays(); renderSlots(); renderSummary(); renderServices(); });
+        box.appendChild(c);
+      });
+      renderSlots();
+    }
+
+    function dayBookings(dateStr) {
+      return allBookings.filter(function (b) { return b.date === dateStr && b.status !== "recusado"; });
+    }
+    function freeSlots(dateStr) {
+      if (!dateStr || !sel.service) return [];
+      var taken = dayBookings(dateStr);
+      if (taken.length >= 2) return []; // no máximo 2 agendamentos por dia
+      var dur = Number(sel.service.duration) || 60;
+      var open = toMin(SETTINGS.open_time), close = toMin(SETTINGS.close_time);
+      var ls = toMin(SETTINGS.lunch_start), le = toMin(SETTINGS.lunch_end);
+      var step = Number(SETTINGS.step_minutes) || 60;
+      var now = new Date();
+      var isToday = dateStr === dstr(now);
+      var nowMin = now.getHours() * 60 + now.getMinutes();
+      var out = [];
+      for (var t = open; t + dur <= close; t += step) {
+        if (t < le && t + dur > ls) continue;              // horário de almoço
+        if (isToday && t <= nowMin) continue;              // já passou
+        var clash = taken.some(function (b) { return Math.abs(toMin(b.time) - t) < 300; }); // mínimo 5h entre aplicações
+        if (!clash) out.push(toTime(t));
+      }
+      return out;
+    }
+    function renderSlots() {
+      var box = $("slotBox");
+      box.innerHTML = "";
+      if (!sel.service) { box.innerHTML = '<div class="empty-note">Escolha uma técnica para ver os horários livres.</div>'; return; }
+      if (!sel.date) { box.innerHTML = '<div class="empty-note">Nenhum dia de atendimento nos próximos dias.</div>'; return; }
+      var slots = freeSlots(sel.date);
+      if (!slots.length) {
+        box.innerHTML = '<div class="empty-note">Sem horários livres neste dia (limite de 2 agendamentos por dia, com 5 horas entre aplicações). Escolha outro dia.</div>';
+        return;
+      }
+      slots.forEach(function (t) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "slot" + (sel.time === t ? " sel" : "");
+        b.textContent = t;
+        b.addEventListener("click", function () { sel.time = t; renderSlots(); renderSummary(); });
+        box.appendChild(b);
+      });
+    }
+
+    /* ============ Cliente: resumo e confirmação ============ */
+    function renderSummary() {
+      var box = $("bookSummary");
+      var ok = sel.service && sel.date && sel.time;
+      $("btnBook").disabled = !ok;
+      if (!ok) { box.innerHTML = '<p class="hint" style="margin:0">Escolha a técnica, o dia e o horário para ver o resumo aqui.</p>'; return; }
+      var price = priceFor(sel.service, sel.date);
+      box.innerHTML =
+        '<div class="row"><span>Técnica</span><b>' + esc(sel.service.name) + "</b></div>" +
+        '<div class="row"><span>Dia</span><b>' + fmtDate(sel.date) + "</b></div>" +
+        '<div class="row"><span>Horário</span><b>' + sel.time + "</b></div>" +
+        '<div class="row"><span>Duração</span><b>' + sel.service.duration + " min</b></div>" +
+        '<div class="row"><span>Pagamento</span><b>' + esc(sel.payment) + " (no dia, no estúdio)</b></div>" +
+        '<div class="row total"><span>Valor</span><b>' + money(price) + "</b></div>" +
+        (promoActive(sel.date) ? '<p class="hint" style="margin:6px 0 0">Valor promocional aplicado.</p>' : "");
+    }
+
+    function clientData() {
+      return {
+        name: $("cName").value.trim(),
+        phone: $("cPhone").value.trim(),
+        address: $("cAddress").value.trim()
+      };
+    }
+
+    $("btnBook").addEventListener("click", function () {
+      var c = clientData();
+      if (!c.name || digits(c.phone).length < 10 || !c.address) {
+        toast("Preencha nome, telefone e endereço no passo 1.", "err");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      if (isBlocked(c.phone)) {
+        toast("Este número não pode fazer agendamentos no momento. Fale com a Maria pelo WhatsApp.", "err");
+        return;
+      }
+      if (!sel.service || !sel.date || !sel.time) { toast("Escolha técnica, dia e horário.", "err"); return; }
+      // Revalida o horário contra os dados mais recentes do banco
+      sb("bookings?select=*&date=eq." + sel.date).then(function (rows) {
+        allBookings = allBookings.filter(function (b) { return b.date !== sel.date; }).concat(rows || []);
+        if (freeSlots(sel.date).indexOf(sel.time) < 0) {
+          toast("Esse horário acabou de ser ocupado. Escolha outro, por favor.", "err");
+          renderSlots(); renderSummary();
+          return;
+        }
+        doBook(c);
+      }).catch(function () { doBook(c); });
+    });
+
+    function doBook(c) {
+      var price = priceFor(sel.service, sel.date);
+      var booking = {
+        id: uid("bk"), name: c.name, phone: c.phone, address: c.address,
+        service_id: sel.service.id, service_name: sel.service.name,
+        duration: Number(sel.service.duration), price: price,
+        date: sel.date, time: sel.time, payment: sel.payment, status: "aguardando"
+      };
+      $("btnBook").disabled = true;
+      sb("bookings", { method: "POST", prefer: "return=representation", body: booking }).then(function () {
+        allBookings.push(booking);
+        var note = {
+          id: uid("nt"), type: "agendamento",
+          text: "Novo agendamento: " + c.name + " — " + booking.service_name + " em " + fmtDate(booking.date) + " às " + booking.time + ".",
+          when: new Date().toISOString(), read: false
+        };
+        sb("notifications", { method: "POST", body: note }).catch(function () {});
+        renderSlots(); renderSummary(); renderMine();
+        toast("Agendamento salvo! Agora envie o banner pelo WhatsApp.", "ok");
+        showBanner(booking);
+      }).catch(function (e) {
+        console.error(e);
+        toast("Não consegui salvar o agendamento. Verifique a conexão e tente de novo.", "err");
+      }).then(function () { $("btnBook").disabled = false; renderSummary(); });
+    }
+
+    /* ============ Banner (canvas) e envio ao WhatsApp ============ */
+    function drawBanner(bk) {
+      var cv = document.createElement("canvas");
+      cv.width = 1080; cv.height = 1400;
+      var x = cv.getContext("2d");
+      var grad = x.createLinearGradient(0, 0, 1080, 1400);
+      grad.addColorStop(0, "#FF7AB8"); grad.addColorStop(0.5, "#FF9ECF"); grad.addColorStop(1, "#FFC83D");
+      x.fillStyle = grad; x.fillRect(0, 0, 1080, 1400);
+      x.fillStyle = "rgba(255,255,255,0.16)";
+      x.beginPath(); x.arc(950, 130, 210, 0, 7); x.fill();
+      x.beginPath(); x.arc(90, 1290, 170, 0, 7); x.fill();
+      // cartão branco
+      x.fillStyle = "#FFFFFF";
+      roundRect(x, 70, 90, 940, 1220, 48); x.fill();
+      x.textAlign = "center";
+      x.fillStyle = "#E754A0";
+      x.font = "700 74px Georgia, serif";
+      x.fillText("Maria Lourenço", 540, 235);
+      x.fillStyle = "#D4A017";
+      x.font = "600 34px Arial";
+      x.fillText("C Í L I O S  ·  CARAGUATATUBA", 540, 295);
+      x.strokeStyle = "#FFC83D"; x.lineWidth = 4;
+      x.beginPath(); x.moveTo(290, 335); x.lineTo(790, 335); x.stroke();
+      x.fillStyle = "#3A2A33";
+      x.font = "700 44px Arial";
+      x.fillText("Agendamento", 540, 420);
+      var rows = [
+        ["Cliente", bk.name],
+        ["Telefone", bk.phone],
+        ["Endereço", bk.address],
+        ["Dia", fmtDate(bk.date)],
+        ["Horário", bk.time],
+        ["Técnica", bk.service_name],
+        ["Valor", money(bk.price)],
+        ["Pagamento", bk.payment + " (no dia, no estúdio)"]
+      ];
+      var y = 510;
+      x.textAlign = "left";
+      rows.forEach(function (r) {
+        x.fillStyle = "#B06A8C"; x.font = "600 27px Arial";
+        x.fillText(r[0].toUpperCase(), 140, y);
+        x.fillStyle = "#3A2A33"; x.font = "700 36px Arial";
+        wrapText(x, r[1], 140, y + 44, 800, 42, 2);
+        y += 108;
+      });
+      // selo de status
+      x.fillStyle = "#FFF3D6";
+      roundRect(x, 240, 1150, 600, 84, 42); x.fill();
+      x.fillStyle = "#8A5E00"; x.font = "700 36px Arial"; x.textAlign = "center";
+      x.fillText("Aguardando confirmação", 540, 1205);
+      return cv;
+    }
+    function roundRect(x, a, b, w, h, r) {
+      x.beginPath();
+      x.moveTo(a + r, b);
+      x.arcTo(a + w, b, a + w, b + h, r);
+      x.arcTo(a + w, b + h, a, b + h, r);
+      x.arcTo(a, b + h, a, b, r);
+      x.arcTo(a, b, a + w, b, r);
+      x.closePath();
+    }
+    function wrapText(x, text, px, py, maxW, lh, maxLines) {
+      var words = String(text).split(" "), line = "", lines = 0;
+      for (var i = 0; i < words.length; i++) {
+        var test = line ? line + " " + words[i] : words[i];
+        if (x.measureText(test).width > maxW && line) {
+          x.fillText(line, px, py); lines++;
+          if (lines >= maxLines) return;
+          line = words[i]; py += lh;
+        } else line = test;
+      }
+      if (lines < maxLines) x.fillText(line, px, py);
+    }
+
+    function showBanner(booking) {
+      var cv = drawBanner(booking);
+      if (cv.toBlob) {
+        cv.toBlob(function (blob) {
+          lastBanner = { blob: blob, booking: booking };
+          $("bannerImg").src = URL.createObjectURL(blob);
+          $("bannerModal").classList.add("show");
+        }, "image/png");
+      } else {
+        lastBanner = { blob: null, booking: booking };
+        $("bannerImg").src = cv.toDataURL("image/png");
+        $("bannerModal").classList.add("show");
+      }
+    }
+
+    $("btnShareBanner").addEventListener("click", function () {
+      if (!lastBanner) return;
+      var bk = lastBanner.booking;
+      var whats = digits(SETTINGS.maria_whatsapp) || "5512981588127";
+      var file = null;
+      if (lastBanner.blob && window.File) {
+        try { file = new File([lastBanner.blob], "agendamento-maria-lourenco.png", { type: "image/png" }); } catch (e) {}
+      }
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: "Agendamento — Maria Lourenço Cílios" }).catch(function () {});
+      } else if (navigator.share && file) {
+        navigator.share({ files: [file] }).catch(function () { openWaText(whats, bk); });
+      } else {
+        openWaText(whats, bk);
+      }
+    });
+    function openWaText(whats, bk) {
+      var msg = "Olá, Maria! Fiz um agendamento pelo site: " + bk.service_name + " em " + fmtDate(bk.date) + " às " + bk.time +
+        ". Nome: " + bk.name + " · Telefone: " + bk.phone + " · Endereço: " + bk.address + " · Valor: " + money(bk.price) +
+        " · Pagamento: " + bk.payment + ". Status: Aguardando confirmação.";
+      window.open("https://wa.me/" + whats + "?text=" + encodeURIComponent(msg), "_blank");
+    }
+    $("btnCloseBanner").addEventListener("click", function () { $("bannerModal").classList.remove("show"); });
+
+    /* ============ Cliente: meus agendamentos ============ */
+    function renderMine() {
+      var box = $("myBookings");
+      var phone = $("cPhone").value;
+      if (digits(phone).length < 10) {
+        box.innerHTML = '<div class="empty-note">Preencha seu telefone para ver seus agendamentos.</div>';
+        return;
+      }
+      var k = phoneKey(phone);
+      var mine = allBookings.filter(function (b) { return phoneKey(b.phone) === k; })
+        .sort(function (a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
+      if (!mine.length) { box.innerHTML = '<div class="empty-note">Nenhum agendamento encontrado para este telefone.</div>'; return; }
+      box.innerHTML = "";
+      mine.forEach(function (b) {
+        var div = document.createElement("div");
+        div.className = "bk";
+        div.innerHTML =
+          '<div class="top"><div><span class="who">' + esc(b.service_name) + '</span><div class="meta">' + fmtDate(b.date) + " às " + esc(b.time) + " · " + money(b.price) + " · " + esc(b.payment) + '</div></div>' +
+          '<span class="status ' + esc(b.status) + '">' + statusLabel(b.status) + "</span></div>";
+        box.appendChild(div);
+      });
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "btn small ghost";
+      del.textContent = "Solicitar remoção dos meus dados";
+      del.addEventListener("click", function () {
+        var c = clientData();
+        sb("del_requests", { method: "POST", body: { id: uid("del"), name: c.name, phone: c.phone, when: new Date().toISOString(), done: false } })
+          .then(function () { toast("Pedido enviado. A Maria vai cuidar disso.", "ok"); })
+          .catch(function () { toast("Não consegui enviar o pedido agora.", "err"); });
+      });
+      box.appendChild(del);
+    }
+    $("cPhone").addEventListener("input", renderMine);
+    $("cName").addEventListener("input", function () {});
+
+    /* ============ Avaliações ============ */
+    function starSvg() {
+      return '<svg viewBox="0 0 24 24" stroke="#D4A017" stroke-width="1"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg>';
+    }
+    (function buildStars() {
+      var box = $("starBox");
+      for (var i = 1; i <= 5; i++) {
+        var b = document.createElement("button");
+        b.type = "button"; b.dataset.v = i; b.setAttribute("aria-label", i + " estrelas");
+        b.innerHTML = starSvg();
+        if (i <= myStars) b.className = "on";
+        b.addEventListener("click", function () {
+          myStars = +this.dataset.v;
+          Array.prototype.forEach.call(box.children, function (c, idx) { c.classList.toggle("on", idx < myStars); });
+        });
+        box.appendChild(b);
+      }
+    })();
+    function renderReviews(box, withName) {
+      if (!reviews.length) { box.innerHTML = '<p class="hint">Ainda não há avaliações. Seja a primeira!</p>'; return; }
+      box.innerHTML = reviews.slice(0, 10).map(function (r) {
+        var st = "";
+        for (var i = 0; i < 5; i++) st += i < (r.stars || 0) ? "★" : "☆";
+        return '<div class="review"><span class="st">' + st + '</span> <b>' + esc(r.name || "Cliente") + "</b>" +
+          (r.text ? '<div>' + esc(r.text) + "</div>" : "") + "</div>";
+      }).join("");
+    }
+    $("btnReview").addEventListener("click", function () {
+      var c = clientData();
+      if (!c.name || digits(c.phone).length < 10) { toast("Preencha nome e telefone no passo 1 para avaliar.", "err"); return; }
+      var rv = { id: uid("rv"), name: c.name, phone: c.phone, stars: myStars, text: $("revText").value.trim(), date: dstr(new Date()) };
+      sb("reviews", { method: "POST", body: rv }).then(function () {
+        reviews.unshift(rv);
+        renderReviews($("reviewList"), true);
+        if (mariaIn) renderReviews($("adminReviews"), true);
+        $("revText").value = "";
+        toast("Avaliação enviada. Obrigada!", "ok");
+      }).catch(function () { toast("Não consegui enviar a avaliação agora.", "err"); });
+    });
+
+    /* ============ Pagamento (seleção visual) ============ */
+    Array.prototype.forEach.call(document.querySelectorAll(".pay"), function (p) {
+      p.addEventListener("click", function () {
+        sel.payment = p.dataset.pay;
+        document.querySelectorAll(".pay").forEach(function (q) { q.classList.toggle("sel", q === p); });
+        renderSummary();
+      });
+    });
+
+    /* ============ Abas ============ */
+    $("tabClient").addEventListener("click", function () { showView("client"); });
+    $("tabMaria").addEventListener("click", function () { showView("maria"); });
+    function showView(v) {
+      $("viewClient").hidden = v !== "client";
+      $("viewMaria").hidden = v !== "maria";
+      $("tabClient").classList.toggle("active", v === "client");
+      $("tabMaria").classList.toggle("active", v === "maria");
+      if (v === "maria" && mariaIn) startPolling(); else stopPolling();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    $("retryConn").addEventListener("click", loadAll);
+
+    /* ============ Painel da Maria: login ============ */
+    $("btnLogin").addEventListener("click", tryLogin);
+    $("lgPass").addEventListener("keydown", function (e) { if (e.key === "Enter") tryLogin(); });
+    function tryLogin() {
+      if ($("lgUser").value.trim().toLowerCase() === MARIA_USER && $("lgPass").value === MARIA_PASS) {
+        mariaIn = true;
+        $("loginErr").style.display = "none";
+        $("loginBox").hidden = true;
+        $("panelBox").hidden = false;
+        buildSettingsForm();
+        renderPanel([], []);
+        loadPanelData(true);
+        startPolling();
+        toast("Bem-vinda, Maria!", "ok");
+      } else {
+        $("loginErr").style.display = "block";
+      }
+    }
+    $("btnLogout").addEventListener("click", function () {
+      mariaIn = false; stopPolling();
+      $("panelBox").hidden = true; $("loginBox").hidden = false; $("lgPass").value = "";
+    });
+
+    /* ============ Painel: dados e atualização automática ============ */
+    function loadPanelData(first) {
+      return Promise.all([
+        sb("bookings?select=*&order=date,time"),
+        sb("services?select=*&order=name"),
+        sb("settings?select=*&id=eq.1"),
+        sb("blocked_phones?select=*"),
+        sb("reviews?select=*&order=date.desc&limit=30"),
+        sb("notifications?select=*&order=when.desc&limit=30"),
+        sb("del_requests?select=*&order=when.desc&limit=30")
+      ]).then(function (res) {
+        var fresh = res[0] || [];
+        var pendingIds = fresh.filter(function (b) { return b.status === "aguardando"; }).map(function (b) { return b.id; });
+        if (knownPending !== null) {
+          var novos = pendingIds.filter(function (id) { return knownPending.indexOf(id) < 0; });
+          if (novos.length) onNewBooking(novos.length);
+        }
+        knownPending = pendingIds;
+        allBookings = fresh;
+        services = res[1] || services;
+        if (res[2] && res[2][0]) SETTINGS = Object.assign(SETTINGS, res[2][0]);
+        blockedPhones = res[3] || [];
+        reviews = res[4] || reviews;
+        renderPanel(res[5] || [], res[6] || []);
+        renderServices(); renderDays(); renderMine();
+      }).catch(function (e) { console.error(e); renderPanel([], []); });
+    }
+    function startPolling() {
+      stopPolling();
+      pollTimer = setInterval(function () { if (!document.hidden && mariaIn) loadPanelData(false); }, 5000);
+    }
+    function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && mariaIn && !$("viewMaria").hidden) loadPanelData(false);
+    });
+
+    var audioCtx = null;
+    function chime() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        var t0 = audioCtx.currentTime;
+        [[1318, 0], [1568, 0.14], [1318, 0.3]].forEach(function (n) {
+          var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = "sine"; o.frequency.value = n[0];
+          g.gain.setValueAtTime(0.0001, t0 + n[1]);
+          g.gain.exponentialRampToValueAtTime(0.25, t0 + n[1] + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + 0.22);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(t0 + n[1]); o.stop(t0 + n[1] + 0.25);
+        });
+      } catch (e) {}
+    }
+    function onNewBooking(n) {
+      chime();
+      var a = $("newAlert");
+      a.textContent = n === 1 ? "Novo agendamento esperando sua aprovação!" : n + " novos agendamentos esperando sua aprovação!";
+      a.classList.add("show");
+      toast("Novo agendamento recebido!", "ok");
+      setTimeout(function () { a.classList.remove("show"); }, 12000);
+    }
+
+    /* ============ Painel: renderização ============ */
+    function bookingCard(b, withActions) {
+      var wa = "https://wa.me/" + (digits(b.phone).length <= 11 ? "55" + digits(b.phone) : digits(b.phone));
+      var html =
+        '<div class="top"><div><span class="who">' + esc(b.name) + '</span><div class="svc-name">' + esc(b.service_name) + " · " + money(b.price) + " · " + esc(b.payment) + '</div></div>' +
+        '<span class="status ' + esc(b.status) + '">' + statusLabel(b.status) + "</span></div>" +
+        '<div class="hl">' +
+        "<div><small>Dia</small><b>" + fmtDate(b.date) + "</b></div>" +
+        "<div><small>Horário</small><b>" + esc(b.time) + "</b></div>" +
+        "<div><small>Telefone</small><b>" + esc(b.phone) + "</b></div>" +
+        "<div><small>Endereço</small><b>" + esc(b.address) + "</b></div>" +
+        "</div>";
+      if (withActions) {
+        html += '<div class="actions">';
+        if (b.status === "aguardando") {
+          html += '<button class="btn small ok" data-act="confirmado" data-id="' + esc(b.id) + '">ACEITAR</button>' +
+                  '<button class="btn small bad" data-act="recusado" data-id="' + esc(b.id) + '">NÃO ACEITAR</button>';
+        } else if (b.status === "confirmado") {
+          html += '<button class="btn small bad" data-act="recusado" data-id="' + esc(b.id) + '">Cancelar horário</button>';
+        } else {
+          html += '<button class="btn small ok" data-act="confirmado" data-id="' + esc(b.id) + '">Reaceitar</button>';
+        }
+        html += '<a class="btn small wa" style="text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="' + wa + '">WhatsApp da cliente</a></div>';
+      }
+      return html;
+    }
+    function bindActions(container) {
+      Array.prototype.forEach.call(container.querySelectorAll("[data-act]"), function (btn) {
+        btn.addEventListener("click", function () {
+          var id = btn.dataset.id, st = btn.dataset.act;
+          btn.disabled = true;
+          sb("bookings?id=eq." + encodeURIComponent(id), { method: "PATCH", prefer: "return=representation", body: { status: st } })
+            .then(function () {
+              allBookings.forEach(function (b) { if (b.id === id) b.status = st; });
+              if (knownPending) knownPending = knownPending.filter(function (x) { return x !== id; });
+              toast(st === "confirmado" ? "Agendamento confirmado!" : "Agendamento recusado — horário liberado.", "ok");
+              loadPanelData(false);
+              renderDays(); renderMine();
+            })
+            .catch(function () { toast("Não consegui atualizar agora. Tente de novo.", "err"); btn.disabled = false; });
+        });
+      });
+    }
+
+    function renderPanel(notifs, delReqs) {
+      renderCalendar();
+      // pendentes
+      var pend = allBookings.filter(function (b) { return b.status === "aguardando"; })
+        .sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
+      var pl = $("pendingList");
+      pl.innerHTML = pend.length ? "" : '<div class="empty-note">Nenhum agendamento esperando aprovação.</div>';
+      pend.forEach(function (b) {
+        var d = document.createElement("div"); d.className = "bk"; d.innerHTML = bookingCard(b, true); pl.appendChild(d);
+      });
+      bindActions(pl);
+      renderSvcAdmin();
+      renderBlocked();
+      renderReviews($("adminReviews"), true);
+      renderNotifs(notifs || []);
+      renderDelReqs(delReqs || []);
+    }
+
+    /* ----- calendário ----- */
+    document.querySelectorAll(".seg button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        calView = b.dataset.view;
+        document.querySelectorAll(".seg button").forEach(function (q) { q.classList.toggle("active", q === b); });
+        renderCalendar();
+      });
+    });
+    $("calPrev").addEventListener("click", function () { moveCal(-1); });
+    $("calNext").addEventListener("click", function () { moveCal(1); });
+    $("calToday").addEventListener("click", function () { calCursor = new Date(); calCursor.setHours(0, 0, 0, 0); renderCalendar(); });
+    function moveCal(dir) {
+      if (calView === "day") calCursor.setDate(calCursor.getDate() + dir);
+      else if (calView === "week") calCursor.setDate(calCursor.getDate() + 7 * dir);
+      else calCursor.setMonth(calCursor.getMonth() + dir);
+      renderCalendar();
+    }
+    function dayTotal(ds) {
+      return dayBookings(ds).reduce(function (s, b) { return s + Number(b.price || 0); }, 0);
+    }
+    function renderCalendar() {
+      var body = $("calBody"), title = $("calTitle");
+      var months = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+      if (calView === "day") {
+        var ds = dstr(calCursor);
+        title.textContent = fmtDate(ds);
+        var list = dayBookings(ds).sort(function (a, b) { return a.time.localeCompare(b.time); });
+        var html = '<div class="day-total"><span>Total previsto do dia (' + list.length + ' agendamento' + (list.length === 1 ? "" : "s") + ')</span><b>' + money(dayTotal(ds)) + "</b></div>";
+        body.innerHTML = html + (list.length ? "" : '<div class="empty-note">Nenhum agendamento neste dia.</div>');
+        list.forEach(function (b) {
+          var d = document.createElement("div"); d.className = "bk"; d.innerHTML = bookingCard(b, true); body.appendChild(d);
+        });
+        bindActions(body);
+      } else if (calView === "week") {
+        var start = new Date(calCursor);
+        var dow = (start.getDay() + 6) % 7; // segunda = 0
+        start.setDate(start.getDate() - dow);
+        var end = new Date(start); end.setDate(end.getDate() + 6);
+        title.textContent = "Semana de " + pad(start.getDate()) + "/" + pad(start.getMonth() + 1) + " a " + pad(end.getDate()) + "/" + pad(end.getMonth() + 1);
+        var grid = document.createElement("div"); grid.className = "week-grid";
+        var wds = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"];
+        for (var i = 0; i < 7; i++) {
+          var d = new Date(start); d.setDate(d.getDate() + i);
+          var dsv = dstr(d);
+          var col = document.createElement("div");
+          col.className = "week-col" + (dsv === dstr(new Date()) ? " today" : "");
+          var items = dayBookings(dsv).sort(function (a, b) { return a.time.localeCompare(b.time); });
+          var h = "<h4>" + wds[i] + " · " + pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "</h4>";
+          if (!items.length) h += '<div class="meta" style="color:var(--ink-soft);font-size:.85rem">Sem horários</div>';
+          items.forEach(function (b) {
+            h += '<div class="mini" data-day="' + dsv + '"><b>' + esc(b.time) + " — " + esc(b.name) + "</b>" + esc(b.service_name) + " · " + money(b.price) + ' · <span class="status ' + esc(b.status) + '">' + statusLabel(b.status) + "</span></div>";
+          });
+          h += '<div style="font-size:.82rem;color:var(--ink-soft);margin-top:4px">Total: <b>' + money(dayTotal(dsv)) + "</b></div>";
+          col.innerHTML = h;
+          grid.appendChild(col);
+        }
+        body.innerHTML = ""; body.appendChild(grid);
+        Array.prototype.forEach.call(body.querySelectorAll("[data-day]"), function (m) {
+          m.addEventListener("click", function () {
+            calCursor = parseD(m.dataset.day); calView = "day";
+            document.querySelectorAll(".seg button").forEach(function (q) { q.classList.toggle("active", q.dataset.view === "day"); });
+            renderCalendar();
+          });
+        });
+      } else {
+        var y = calCursor.getFullYear(), mo = calCursor.getMonth();
+        title.textContent = months[mo] + " de " + y;
+        var first = new Date(y, mo, 1);
+        var startOff = (first.getDay() + 6) % 7;
+        var grid2 = document.createElement("div"); grid2.className = "month-grid";
+        ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"].forEach(function (w) {
+          var h = document.createElement("div"); h.className = "dow"; h.textContent = w; grid2.appendChild(h);
+        });
+        var daysIn = new Date(y, mo + 1, 0).getDate();
+        var prevDays = new Date(y, mo, 0).getDate();
+        for (var c = 0; c < 42; c++) {
+          var dayNum, cellDate, off = false;
+          if (c < startOff) { dayNum = prevDays - startOff + 1 + c; cellDate = new Date(y, mo - 1, dayNum); off = true; }
+          else if (c >= startOff + daysIn) { dayNum = c - startOff - daysIn + 1; cellDate = new Date(y, mo + 1, dayNum); off = true; }
+          else { dayNum = c - startOff + 1; cellDate = new Date(y, mo, dayNum); }
+          var cds = dstr(cellDate);
+          var cnt = dayBookings(cds).length;
+          var cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "mcell" + (off ? " off" : "") + (cds === dstr(new Date()) ? " today" : "");
+          cell.innerHTML = '<span class="d">' + dayNum + "</span>" +
+            (cnt ? '<span class="cnt">' + cnt + " agend.</span><span class=\"tot\">" + money(dayTotal(cds)) + "</span>" : "");
+          if (!off) {
+            (function (cd) {
+              cell.addEventListener("click", function () {
+                calCursor = cd; calView = "day";
+                document.querySelectorAll(".seg button").forEach(function (q) { q.classList.toggle("active", q.dataset.view === "day"); });
+                renderCalendar();
+              });
+            })(new Date(cellDate));
+          }
+          grid2.appendChild(cell);
+        }
+        body.innerHTML = ""; body.appendChild(grid2);
+      }
+    }
+
+    /* ----- serviços (admin) ----- */
+    function renderSvcAdmin() {
+      var tb = $("svcAdminBody");
+      tb.innerHTML = "";
+      services.forEach(function (s) {
+        var tr = document.createElement("tr");
+        tr.innerHTML =
+          '<td><input type="text" value="' + esc(s.name) + '" data-f="name" /></td>' +
+          '<td><input type="number" value="' + esc(s.duration) + '" data-f="duration" min="10" step="5" style="max-width:100px" /></td>' +
+          '<td><input type="number" value="' + esc(s.price) + '" data-f="price" min="0" step="1" style="max-width:110px" /></td>' +
+          '<td><button class="btn small" data-save="' + esc(s.id) + '">Salvar</button></td>' +
+          '<td><button class="btn small bad" data-del="' + esc(s.id) + '">Excluir</button></td>';
+        tb.appendChild(tr);
+      });
+      Array.prototype.forEach.call(tb.querySelectorAll("[data-save]"), function (btn) {
+        btn.addEventListener("click", function () {
+          var tr = btn.closest("tr");
+          var body = {
+            name: tr.querySelector('[data-f="name"]').value.trim(),
+            duration: parseInt(tr.querySelector('[data-f="duration"]').value, 10),
+            price: parseFloat(tr.querySelector('[data-f="price"]').value)
+          };
+          if (!body.name || !(body.duration > 0) || !(body.price >= 0)) { toast("Confira nome, duração e preço.", "err"); return; }
+          sb("services?id=eq." + encodeURIComponent(btn.dataset.save), { method: "PATCH", body: body })
+            .then(function () { toast("Técnica atualizada — já aparece para as clientes.", "ok"); loadPanelData(false); })
+            .catch(function () { toast("Não consegui salvar a técnica.", "err"); });
+        });
+      });
+      Array.prototype.forEach.call(tb.querySelectorAll("[data-del]"), function (btn) {
+        btn.addEventListener("click", function () {
+          sb("services?id=eq." + encodeURIComponent(btn.dataset.del), { method: "DELETE" })
+            .then(function () { toast("Técnica excluída.", "ok"); loadPanelData(false); })
+            .catch(function () { toast("Não consegui excluir a técnica.", "err"); });
+        });
+      });
+    }
+    $("btnAddSvc").addEventListener("click", function () {
+      var name = $("newSvcName").value.trim();
+      var dur = parseInt($("newSvcDur").value, 10);
+      var price = parseFloat($("newSvcPrice").value);
+      if (!name || !(dur > 0) || !(price >= 0)) { toast("Preencha nome, duração e preço da nova técnica.", "err"); return; }
+      sb("services", { method: "POST", body: { id: uid("sv"), name: name, duration: dur, price: price } })
+        .then(function () {
+          $("newSvcName").value = ""; $("newSvcDur").value = ""; $("newSvcPrice").value = "";
+          toast("Técnica adicionada!", "ok"); loadPanelData(false);
+        })
+        .catch(function () { toast("Não consegui adicionar a técnica.", "err"); });
+    });
+
+    /* ----- configurações ----- */
+    var DAY_NAMES = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+    function buildSettingsForm() {
+      $("setPix").value = SETTINGS.pix_key || "";
+      $("setWhats").value = SETTINGS.maria_whatsapp || "";
+      $("setPromoEnd").value = SETTINGS.promo_end || "";
+      $("setPromoPrice").value = SETTINGS.promo_price;
+      $("setOpen").value = SETTINGS.open_time || "08:00";
+      $("setClose").value = SETTINGS.close_time || "18:00";
+      $("setLunchS").value = SETTINGS.lunch_start || "12:00";
+      $("setLunchE").value = SETTINGS.lunch_end || "13:00";
+      $("setStep").value = SETTINGS.step_minutes || 60;
+      var box = $("workDaysBox");
+      box.innerHTML = "";
+      DAY_NAMES.forEach(function (nm, idx) {
+        var l = document.createElement("label");
+        l.innerHTML = '<input type="checkbox" value="' + idx + '"' + ((SETTINGS.work_days || []).indexOf(idx) >= 0 ? " checked" : "") + " /> " + nm;
+        box.appendChild(l);
+      });
+    }
+    $("btnSaveSettings").addEventListener("click", function () {
+      var days = Array.prototype.map.call(document.querySelectorAll("#workDaysBox input:checked"), function (i) { return +i.value; });
+      var body = {
+        pix_key: $("setPix").value.trim(),
+        maria_whatsapp: digits($("setWhats").value) || "5512981588127",
+        promo_end: $("setPromoEnd").value || null,
+        promo_price: parseFloat($("setPromoPrice").value) || 0,
+        open_time: $("setOpen").value || "08:00",
+        close_time: $("setClose").value || "18:00",
+        lunch_start: $("setLunchS").value || "12:00",
+        lunch_end: $("setLunchE").value || "13:00",
+        step_minutes: parseInt($("setStep").value, 10) || 60,
+        work_days: days
+      };
+      sb("settings?id=eq.1", { method: "PATCH", body: body })
+        .then(function () {
+          SETTINGS = Object.assign(SETTINGS, body);
+          toast("Configurações salvas — já valem na página da cliente.", "ok");
+          renderPromo(); renderServices(); renderDays(); renderSummary();
+        })
+        .catch(function () { toast("Não consegui salvar as configurações.", "err"); });
+    });
+
+    /* ----- bloqueadas ----- */
+    function renderBlocked() {
+      var box = $("blockedList");
+      if (!blockedPhones.length) { box.innerHTML = '<p class="hint">Nenhum número bloqueado.</p>'; return; }
+      box.innerHTML = "";
+      blockedPhones.forEach(function (b) {
+        var row = document.createElement("div");
+        row.className = "bk";
+        row.innerHTML = '<div class="top"><b>' + esc(b.phone) + '</b><button class="btn small ghost" data-unblock="' + esc(b.phone) + '">Desbloquear</button></div>';
+        box.appendChild(row);
+      });
+      Array.prototype.forEach.call(box.querySelectorAll("[data-unblock]"), function (btn) {
+        btn.addEventListener("click", function () {
+          sb("blocked_phones?phone=eq." + encodeURIComponent(btn.dataset.unblock), { method: "DELETE" })
+            .then(function () { toast("Número desbloqueado.", "ok"); loadPanelData(false); })
+            .catch(function () { toast("Não consegui desbloquear.", "err"); });
+        });
+      });
+    }
+    $("btnBlock").addEventListener("click", function () {
+      var p = $("blockPhone").value.trim();
+      if (digits(p).length < 10) { toast("Digite um telefone válido para bloquear.", "err"); return; }
+      sb("blocked_phones", { method: "POST", body: { phone: p } })
+        .then(function () { $("blockPhone").value = ""; toast("Número bloqueado.", "ok"); loadPanelData(false); })
+        .catch(function () { toast("Não consegui bloquear (talvez já esteja bloqueado).", "err"); });
+    });
+
+    /* ----- notificações e remoções ----- */
+    function renderNotifs(list) {
+      var box = $("notifList");
+      if (!list.length) { box.innerHTML = '<p class="hint">Nenhuma notificação.</p>'; return; }
+      box.innerHTML = list.map(function (n) {
+        var when = n.when ? new Date(n.when) : null;
+        var wtxt = when ? pad(when.getDate()) + "/" + pad(when.getMonth() + 1) + " às " + pad(when.getHours()) + ":" + pad(when.getMinutes()) : "";
+        return '<div class="review"><b>' + esc(wtxt) + "</b> — " + esc(n.text || "") + (n.read ? "" : ' <span class="status aguardando">nova</span>') + "</div>";
+      }).join("");
+    }
+    function renderDelReqs(list) {
+      var box = $("delList");
+      var open = (list || []).filter(function (d) { return !d.done; });
+      if (!open.length) { box.innerHTML = '<p class="hint">Nenhum pedido pendente.</p>'; return; }
+      box.innerHTML = "";
+      open.forEach(function (d) {
+        var row = document.createElement("div");
+        row.className = "bk";
+        row.innerHTML = '<div class="top"><div><b>' + esc(d.name || "Cliente") + '</b><div class="meta">' + esc(d.phone || "") + '</div></div><button class="btn small ok" data-done="' + esc(d.id) + '">Marcar como feito</button></div>';
+        box.appendChild(row);
+      });
+      Array.prototype.forEach.call(box.querySelectorAll("[data-done]"), function (btn) {
+        btn.addEventListener("click", function () {
+          sb("del_requests?id=eq." + encodeURIComponent(btn.dataset.done), { method: "PATCH", body: { done: true } })
+            .then(function () { toast("Pedido marcado como feito.", "ok"); loadPanelData(false); })
+            .catch(function () { toast("Não consegui atualizar o pedido.", "err"); });
+        });
+      });
+    }
+
+    $("btnCopyReply").addEventListener("click", function () {
+      var txt = $("autoReply").value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { toast("Mensagem copiada!", "ok"); }, function () { toast("Não consegui copiar automaticamente.", "err"); });
+      } else {
+        $("autoReply").select();
+        try { document.execCommand("copy"); toast("Mensagem copiada!", "ok"); } catch (e) { toast("Copie o texto manualmente.", "err"); }
+      }
+    });
+
+    /* ============ Início ============ */
+    loadAll();
+    </script>
+  </body>
+</html>
