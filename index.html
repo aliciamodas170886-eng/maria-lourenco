@@ -106,6 +106,27 @@
       .svc .pr .now{ font-weight:700; color:var(--pink-deep); font-size:1.15rem; }
       .svc .pr .was{ color:var(--ink-soft); text-decoration:line-through; font-size:.9rem; }
       .svc .pr .tag{ background:var(--gold); color:#5C4300; font-size:.72rem; font-weight:700; padding:2px 8px; border-radius:999px; }
+      .svc .pr{ flex-wrap:wrap; row-gap:6px; }
+      .svc .norm{ font-weight:700; color:var(--ink); font-size:1.15rem; }
+      .svc .norm small{ display:block; font-weight:500; color:var(--ink-soft); font-size:.72rem; text-transform:uppercase; letter-spacing:1px; }
+      .svc .promo-line{ display:inline-flex; align-items:center; gap:6px; background:var(--grad); color:#fff; font-weight:700; padding:6px 13px; border-radius:999px; font-size:.92rem; box-shadow:var(--shadow); }
+      .svc .promo-line b{ font-size:1.08rem; }
+
+      /* serviços (admin) — cartões grandes, um abaixo do outro */
+      .svc-edit{ border:2px solid var(--line); border-radius:22px; overflow:hidden; margin-bottom:18px; background:var(--card); box-shadow:var(--shadow); }
+      .svc-edit-head{ background:var(--grad); color:#fff; padding:20px 22px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+      .svc-edit-head h3{ font-family:"Playfair Display",serif; font-size:1.65rem; margin:0; line-height:1.15; }
+      .svc-edit-head .dur{ margin:4px 0 0; font-weight:500; font-size:1rem; opacity:.95; }
+      .svc-edit-head .big-price{ font-size:1.9rem; font-weight:700; white-space:nowrap; text-align:right; text-shadow:0 2px 10px rgba(160,40,100,.3); line-height:1.1; }
+      .svc-edit-head .big-price small{ display:block; font-size:.7rem; font-weight:600; text-transform:uppercase; letter-spacing:1.5px; }
+      .svc-edit-body{ padding:20px 22px 22px; }
+      .svc-edit-fields{ display:grid; grid-template-columns:2fr 1fr 1fr; gap:14px; }
+      @media (max-width:640px){ .svc-edit-fields{ grid-template-columns:1fr; } }
+      .svc-edit-body .field{ margin-bottom:0; }
+      .svc-edit-body input{ font-size:1.08rem; padding:13px 14px; }
+      .svc-edit .promo-note{ margin:14px 0 0; background:#FFF3D6; color:#8A5E00; border-radius:12px; padding:10px 14px; font-weight:600; font-size:.95rem; }
+      @media (prefers-color-scheme: dark){ .svc-edit .promo-note{ background:#4A3512; color:#FFD97A; } }
+      .svc-edit-body .btn{ width:100%; margin-top:16px; }
 
       /* days & slots */
       .days{ display:flex; gap:8px; flex-wrap:wrap; }
@@ -236,6 +257,34 @@
       .modal img{ width:100%; border-radius:16px; box-shadow:var(--shadow); }
       .conn-err{ background:#FDE3E8; color:#9C2233; border-radius:12px; padding:12px 14px; font-weight:600; display:none; margin-bottom:12px; }
       .conn-err.show{ display:block; }
+
+      /* aviso: atendimento a domicílio */
+      .home-note{
+        display:flex; align-items:center; gap:12px; margin-top:18px;
+        background:var(--card); border:2px solid var(--gold); border-radius:16px;
+        padding:14px 18px; box-shadow:var(--shadow); font-size:1.05rem;
+      }
+      .home-note svg{ width:30px; height:30px; flex:0 0 30px; }
+      .home-note b{ color:var(--pink-deep); }
+      .home-note-inline{
+        display:flex; align-items:center; gap:9px; margin-top:12px;
+        background:#FFF3D6; color:#8A5E00; border-radius:12px; padding:10px 14px; font-weight:600; font-size:.95rem;
+      }
+      @media (prefers-color-scheme: dark){ .home-note-inline{ background:#4A3512; color:#FFD97A; } }
+      .home-note-inline svg{ width:20px; height:20px; flex:0 0 20px; }
+
+      /* local do atendimento */
+      .loc-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      @media (max-width:480px){ .loc-grid{ grid-template-columns:1fr; } }
+      .loc-opt{
+        border:2px solid var(--line); border-radius:16px; padding:16px 12px; text-align:center; cursor:pointer;
+        background:var(--card); font-family:inherit; color:var(--ink); width:100%;
+        display:flex; flex-direction:column; align-items:center;
+      }
+      .loc-opt.sel{ border-color:var(--pink-hot); background:var(--card2); box-shadow:var(--shadow); }
+      .loc-opt svg{ width:28px; height:28px; }
+      .loc-opt .t{ display:block; font-weight:700; font-size:1.05rem; margin-top:6px; }
+      .loc-opt .d{ display:block; color:var(--ink-soft); font-size:.88rem; margin-top:2px; }
       .foot{ text-align:center; color:var(--ink-soft); margin-top:34px; font-size:.9rem; }
       .foot .heart{ color:var(--pink-hot); }
     </style>
@@ -257,6 +306,11 @@
       <!-- ================= PÁGINA DA CLIENTE ================= -->
       <main id="viewClient">
         <div class="conn-err" id="connErr">Não consegui conectar ao banco de agendamentos agora. Toque em “Tentar de novo” em alguns segundos. <button class="btn small ghost" id="retryConn" type="button" style="margin-left:8px">Tentar de novo</button></div>
+
+        <div class="home-note" role="note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#E754A0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M9.5 19.5v-5h5v5"/></svg>
+          <span><b>Atendemos a domicílio</b> — o valor do transporte do Uber ou 99 é pago pela cliente</span>
+        </div>
 
         <section class="block">
           <h2><span class="n">1</span> Seus dados</h2>
@@ -284,8 +338,31 @@
         </section>
 
         <section class="block">
-          <h2><span class="n">4</span> Pagamento</h2>
-          <p class="hint">Você paga somente no dia, no estúdio. Não precisa de sinal para agendar.</p>
+          <h2><span class="n">4</span> Onde você quer ser atendida</h2>
+          <p class="hint">Escolha o local do atendimento.</p>
+          <div class="card">
+            <div class="loc-grid" id="locGrid">
+              <button type="button" class="loc-opt sel" data-loc="estudio">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#E754A0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V8.5L12 3l8 5.5V21"/><path d="M2.5 21h19"/><path d="M9.5 21v-6h5v6"/></svg>
+                <span class="t">No estúdio</span>
+                <span class="d">Você vem até a Maria</span>
+              </button>
+              <button type="button" class="loc-opt" data-loc="casa">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#E754A0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M9.5 19.5v-5h5v5"/></svg>
+                <span class="t">Na minha casa (a domicílio)</span>
+                <span class="d">A Maria vai até você</span>
+              </button>
+            </div>
+            <div class="home-note-inline" id="homeWarn" style="display:none">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5L12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M9.5 19.5v-5h5v5"/></svg>
+              <span>Atendemos a domicílio — o valor do transporte do Uber ou 99 é pago pela cliente. O atendimento será no endereço que você cadastrou<span id="homeAddr"></span>.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="block">
+          <h2><span class="n">5</span> Pagamento</h2>
+          <p class="hint">Você paga somente no dia do atendimento. Não precisa de sinal para agendar.</p>
           <div class="pay-grid" id="payGrid">
             <label class="pay sel" data-pay="Cartão">
               <input type="radio" name="pay" value="Cartão" checked />
@@ -307,7 +384,7 @@
         </section>
 
         <section class="block">
-          <h2><span class="n">5</span> Confirmar agendamento</h2>
+          <h2><span class="n">6</span> Confirmar agendamento</h2>
           <div class="card">
             <div class="summary" id="bookSummary"><p class="hint" style="margin:0">Escolha a técnica, o dia e o horário para ver o resumo aqui.</p></div>
             <button class="btn" id="btnBook" type="button" style="width:100%;margin-top:16px" disabled>Confirmar agendamento</button>
@@ -376,21 +453,8 @@
 
           <section class="block">
             <h2>Técnicas e preços</h2>
-            <p class="hint">Tudo que você salvar aqui aparece na hora na página da cliente.</p>
-            <div class="card">
-              <div style="overflow-x:auto">
-              <table class="edit">
-                <thead><tr><th>Técnica</th><th>Duração (min)</th><th>Preço (R$)</th><th></th><th></th></tr></thead>
-                <tbody id="svcAdminBody"></tbody>
-              </table>
-              </div>
-              <div class="grid2" style="margin-top:14px">
-                <div class="field"><label class="f" for="newSvcName">Nova técnica</label><input type="text" id="newSvcName" placeholder="Nome da técnica" /></div>
-                <div class="field"><label class="f" for="newSvcDur">Duração (min)</label><input type="number" id="newSvcDur" min="10" step="5" placeholder="120" /></div>
-                <div class="field"><label class="f" for="newSvcPrice">Preço (R$)</label><input type="number" id="newSvcPrice" min="0" step="1" placeholder="150" /></div>
-                <div class="field" style="display:flex;align-items:flex-end"><button class="btn small" id="btnAddSvc" type="button" style="width:100%">Adicionar técnica</button></div>
-              </div>
-            </div>
+            <p class="hint">São só as 5 técnicas do estúdio, cada uma num cartão grande. É só mudar o nome, o preço ou a duração dentro do cartão e tocar em Salvar — aparece na hora na página da cliente.</p>
+            <div id="svcAdminList"></div>
           </section>
 
           <section class="block">
@@ -524,6 +588,16 @@
     function statusLabel(s) {
       return s === "confirmado" ? "Confirmado" : (s === "recusado" ? "Recusado" : "Aguardando confirmação");
     }
+    /* Local do atendimento: a tabela bookings não tem coluna própria, então a escolha
+       é gravada no próprio agendamento, junto do endereço, e lida de volta daqui. */
+    var LOC_MARK = " · Atendimento: ";
+    function locationLabel(loc) { return loc === "casa" ? "Na minha casa (a domicílio)" : "No estúdio"; }
+    function splitLocal(b) {
+      var a = String((b && b.address) || "");
+      var i = a.indexOf(LOC_MARK);
+      if (i < 0) return { address: a, location: null };
+      return { address: a.slice(0, i), location: a.slice(i + LOC_MARK.length) };
+    }
 
     /* ============ Estado ============ */
     var SETTINGS = {
@@ -535,7 +609,7 @@
     var allBookings = [];
     var blockedPhones = [];
     var reviews = [];
-    var sel = { service: null, date: null, time: null, payment: "Cartão" };
+    var sel = { service: null, date: null, time: null, payment: "Cartão", location: "estudio" };
     var myStars = 5;
     var mariaIn = false;
     var calView = "day";
@@ -543,6 +617,30 @@
     var knownPending = null;
     var pollTimer = null;
     var lastBanner = null; // {blob, booking}
+
+    /* As 5 técnicas reais do estúdio — só estas aparecem no site */
+    var CANONICAL_SERVICES = [
+      { id: "vlux", name: "Volume Luxo", duration: 120, price: 160 },
+      { id: "vbr", name: "Volume Brasileiro", duration: 120, price: 140 },
+      { id: "vbrm", name: "Volume Brasileiro Marrom", duration: 120, price: 140 },
+      { id: "vegi", name: "Volume Egípcio", duration: 120, price: 130 },
+      { id: "fox", name: "Efeito Fox", duration: 120, price: 160 }
+    ];
+    function normName(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim(); }
+    function normalizeServices(rows) {
+      rows = rows || [];
+      return CANONICAL_SERVICES.map(function (c) {
+        var found = null;
+        rows.forEach(function (r) {
+          if (found) return;
+          if (r.id === c.id || normName(r.name) === normName(c.name)) found = r;
+        });
+        if (found) {
+          return { id: found.id, name: found.name, duration: Number(found.duration) || c.duration, price: Number(found.price), _db: true };
+        }
+        return { id: c.id, name: c.name, duration: c.duration, price: c.price, _db: false };
+      });
+    }
 
     function promoActive(dateStr) { return dateStr && SETTINGS.promo_end && dateStr <= SETTINGS.promo_end; }
     function priceFor(svc, dateStr) { return promoActive(dateStr) ? Number(SETTINGS.promo_price) : Number(svc.price); }
@@ -557,20 +655,19 @@
       return Promise.all([
         sb("services?select=*&order=name"),
         sb("settings?select=*&id=eq.1"),
-        sb("bookings?select=*&order=date,time"),
-        sb("blocked_phones?select=*"),
-        sb("reviews?select=*&order=date.desc&limit=30")
+        sb("bookings?select=date,time,duration,status&order=date,time"),
+        sb("reviews?select=name,stars,text,date&order=date.desc&limit=30")
       ]).then(function (res) {
-        services = res[0] || [];
+        services = normalizeServices(res[0]);
         if (res[1] && res[1][0]) SETTINGS = Object.assign(SETTINGS, res[1][0]);
         allBookings = res[2] || [];
-        blockedPhones = res[3] || [];
-        reviews = res[4] || [];
+        reviews = res[3] || [];
         $("connErr").classList.remove("show");
         renderAll();
       }).catch(function (e) {
         console.error(e);
         $("connErr").classList.add("show");
+        if (!services.length) services = normalizeServices([]);
         renderAll();
       });
     }
@@ -588,8 +685,7 @@
       var today = dstr(new Date());
       var b = $("promoBadge");
       if (SETTINGS.promo_end && today <= SETTINGS.promo_end) {
-        var d = parseD(SETTINGS.promo_end);
-        b.innerHTML = "Promoção: qualquer técnica por <b>" + money(SETTINGS.promo_price) + "</b> até " + pad(d.getDate()) + "/" + pad(d.getMonth() + 1);
+        b.textContent = "Promoção até 17/12: R$ 100 em qualquer técnica";
         b.classList.add("show");
       } else { b.classList.remove("show"); }
     }
@@ -608,7 +704,7 @@
         btn.className = "svc" + (sel.service && sel.service.id === s.id ? " sel" : "");
         var promo = promoActive(sel.date || dstr(new Date()));
         var priceHtml = promo
-          ? '<span class="now">' + money(SETTINGS.promo_price) + '</span><span class="was">' + money(s.price) + '</span><span class="tag">PROMO</span>'
+          ? '<span class="norm"><small>Preço normal</small>' + money(s.price) + '</span><span class="promo-line">Promoção até 17/12: <b>' + money(SETTINGS.promo_price) + '</b></span>'
           : '<span class="now">' + money(s.price) + '</span>';
         btn.innerHTML = '<span class="nm">' + esc(s.name) + '</span><span class="dt">Duração: ' + esc(s.duration) + ' min</span><span class="pr">' + priceHtml + "</span>";
         btn.addEventListener("click", function () {
@@ -696,6 +792,23 @@
       });
     }
 
+    /* ============ Cliente: local do atendimento ============ */
+    function updateHomeWarn() {
+      var casa = sel.location === "casa";
+      $("homeWarn").style.display = casa ? "flex" : "none";
+      var addr = $("cAddress").value.trim();
+      $("homeAddr").textContent = casa && addr ? ": " + addr : "";
+    }
+    Array.prototype.forEach.call(document.querySelectorAll(".loc-opt"), function (o) {
+      o.addEventListener("click", function () {
+        sel.location = o.dataset.loc;
+        document.querySelectorAll(".loc-opt").forEach(function (q) { q.classList.toggle("sel", q === o); });
+        updateHomeWarn();
+        renderSummary();
+      });
+    });
+    $("cAddress").addEventListener("input", updateHomeWarn);
+
     /* ============ Cliente: resumo e confirmação ============ */
     function renderSummary() {
       var box = $("bookSummary");
@@ -708,9 +821,12 @@
         '<div class="row"><span>Dia</span><b>' + fmtDate(sel.date) + "</b></div>" +
         '<div class="row"><span>Horário</span><b>' + sel.time + "</b></div>" +
         '<div class="row"><span>Duração</span><b>' + sel.service.duration + " min</b></div>" +
-        '<div class="row"><span>Pagamento</span><b>' + esc(sel.payment) + " (no dia, no estúdio)</b></div>" +
-        '<div class="row total"><span>Valor</span><b>' + money(price) + "</b></div>" +
-        (promoActive(sel.date) ? '<p class="hint" style="margin:6px 0 0">Valor promocional aplicado.</p>' : "");
+        '<div class="row"><span>Local</span><b>' + locationLabel(sel.location) + "</b></div>" +
+        (sel.location === "casa" ? '<p class="hint" style="margin:6px 0 0">Atendemos a domicílio — o valor do transporte do Uber ou 99 é pago pela cliente. O atendimento será no endereço que você cadastrou.</p>' : "") +
+        '<div class="row"><span>Pagamento</span><b>' + esc(sel.payment) + " (no dia do atendimento)</b></div>" +
+        (promoActive(sel.date)
+          ? '<div class="row"><span>Preço normal</span><b style="text-decoration:line-through">' + money(sel.service.price) + '</b></div><div class="row total"><span>Promoção até 17/12</span><b>' + money(price) + "</b></div>"
+          : '<div class="row total"><span>Valor</span><b>' + money(price) + "</b></div>");
     }
 
     function clientData() {
@@ -728,13 +844,22 @@
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
-      if (isBlocked(c.phone)) {
-        toast("Este número não pode fazer agendamentos no momento. Fale com a Maria pelo WhatsApp.", "err");
-        return;
-      }
       if (!sel.service || !sel.date || !sel.time) { toast("Escolha técnica, dia e horário.", "err"); return; }
-      // Revalida o horário contra os dados mais recentes do banco
-      sb("bookings?select=*&date=eq." + sel.date).then(function (rows) {
+      // Confere no servidor se este telefone está bloqueado (sem baixar a lista toda)
+      var pat = digits(c.phone).slice(-10);
+      sb("blocked_phones?select=phone&phone=like.*" + pat + "*").then(function (rows) {
+        var blocked = (rows || []).some(function (b) { return phoneKey(b.phone) === phoneKey(c.phone); });
+        if (blocked) {
+          toast("Este número não pode fazer agendamentos no momento. Fale com a Maria pelo WhatsApp.", "err");
+          return;
+        }
+        revalidateAndBook(c);
+      }).catch(function () { revalidateAndBook(c); });
+    });
+
+    function revalidateAndBook(c) {
+      // Revalida o horário contra os dados mais recentes do banco (só dia/hora, sem dados de clientes)
+      sb("bookings?select=date,time,duration,status&date=eq." + sel.date).then(function (rows) {
         allBookings = allBookings.filter(function (b) { return b.date !== sel.date; }).concat(rows || []);
         if (freeSlots(sel.date).indexOf(sel.time) < 0) {
           toast("Esse horário acabou de ser ocupado. Escolha outro, por favor.", "err");
@@ -743,12 +868,12 @@
         }
         doBook(c);
       }).catch(function () { doBook(c); });
-    });
+    }
 
     function doBook(c) {
       var price = priceFor(sel.service, sel.date);
       var booking = {
-        id: uid("bk"), name: c.name, phone: c.phone, address: c.address,
+        id: uid("bk"), name: c.name, phone: c.phone, address: c.address + LOC_MARK + locationLabel(sel.location),
         service_id: sel.service.id, service_name: sel.service.name,
         duration: Number(sel.service.duration), price: price,
         date: sel.date, time: sel.time, payment: sel.payment, status: "aguardando"
@@ -756,9 +881,10 @@
       $("btnBook").disabled = true;
       sb("bookings", { method: "POST", prefer: "return=representation", body: booking }).then(function () {
         allBookings.push(booking);
+        myRows.push(booking);
         var note = {
           id: uid("nt"), type: "agendamento",
-          text: "Novo agendamento: " + c.name + " — " + booking.service_name + " em " + fmtDate(booking.date) + " às " + booking.time + ".",
+          text: "Novo agendamento: " + c.name + " — " + booking.service_name + " em " + fmtDate(booking.date) + " às " + booking.time + ". Local: " + locationLabel(sel.location) + ".",
           when: new Date().toISOString(), read: false
         };
         sb("notifications", { method: "POST", body: note }).catch(function () {});
@@ -797,15 +923,16 @@
       x.fillStyle = "#3A2A33";
       x.font = "700 44px Arial";
       x.fillText("Agendamento", 540, 420);
+      var locParts = splitLocal(bk);
       var rows = [
         ["Cliente", bk.name],
         ["Telefone", bk.phone],
-        ["Endereço", bk.address],
+        ["Endereço", locParts.address + (locParts.location ? " (" + locParts.location + ")" : "")],
         ["Dia", fmtDate(bk.date)],
         ["Horário", bk.time],
         ["Técnica", bk.service_name],
         ["Valor", money(bk.price)],
-        ["Pagamento", bk.payment + " (no dia, no estúdio)"]
+        ["Pagamento", bk.payment + " (no dia do atendimento)"]
       ];
       var y = 510;
       x.textAlign = "left";
@@ -877,23 +1004,35 @@
       }
     });
     function openWaText(whats, bk) {
+      var locParts = splitLocal(bk);
       var msg = "Olá, Maria! Fiz um agendamento pelo site: " + bk.service_name + " em " + fmtDate(bk.date) + " às " + bk.time +
-        ". Nome: " + bk.name + " · Telefone: " + bk.phone + " · Endereço: " + bk.address + " · Valor: " + money(bk.price) +
+        ". Nome: " + bk.name + " · Telefone: " + bk.phone + " · Endereço: " + locParts.address + " · Local: " + (locParts.location || "No estúdio") + " · Valor: " + money(bk.price) +
         " · Pagamento: " + bk.payment + ". Status: Aguardando confirmação.";
       window.open("https://wa.me/" + whats + "?text=" + encodeURIComponent(msg), "_blank");
     }
     $("btnCloseBanner").addEventListener("click", function () { $("bannerModal").classList.remove("show"); });
 
-    /* ============ Cliente: meus agendamentos ============ */
+    /* ============ Cliente: meus agendamentos (consulta só pelo próprio telefone) ============ */
+    var myRows = [];
+    var myFetchKey = "";
+    function fetchMine(k) {
+      var pat = digits($("cPhone").value).slice(-10);
+      sb("bookings?select=*&phone=like.*" + pat + "*&order=date.desc,time.desc").then(function (rows) {
+        myRows = (rows || []).filter(function (b) { return phoneKey(b.phone) === k; });
+        if (myFetchKey === k) renderMine();
+      }).catch(function () {});
+    }
     function renderMine() {
       var box = $("myBookings");
       var phone = $("cPhone").value;
       if (digits(phone).length < 10) {
+        myRows = []; myFetchKey = "";
         box.innerHTML = '<div class="empty-note">Preencha seu telefone para ver seus agendamentos.</div>';
         return;
       }
       var k = phoneKey(phone);
-      var mine = allBookings.filter(function (b) { return phoneKey(b.phone) === k; })
+      if (myFetchKey !== k) { myFetchKey = k; fetchMine(k); }
+      var mine = myRows.filter(function (b) { return phoneKey(b.phone) === k; })
         .sort(function (a, b) { return (b.date + b.time).localeCompare(a.date + a.time); });
       if (!mine.length) { box.innerHTML = '<div class="empty-note">Nenhum agendamento encontrado para este telefone.</div>'; return; }
       box.innerHTML = "";
@@ -1011,7 +1150,7 @@
         sb("services?select=*&order=name"),
         sb("settings?select=*&id=eq.1"),
         sb("blocked_phones?select=*"),
-        sb("reviews?select=*&order=date.desc&limit=30"),
+        sb("reviews?select=name,stars,text,date&order=date.desc&limit=30"),
         sb("notifications?select=*&order=when.desc&limit=30"),
         sb("del_requests?select=*&order=when.desc&limit=30")
       ]).then(function (res) {
@@ -1023,13 +1162,13 @@
         }
         knownPending = pendingIds;
         allBookings = fresh;
-        services = res[1] || services;
+        services = res[1] ? normalizeServices(res[1]) : services;
         if (res[2] && res[2][0]) SETTINGS = Object.assign(SETTINGS, res[2][0]);
         blockedPhones = res[3] || [];
         reviews = res[4] || reviews;
         renderPanel(res[5] || [], res[6] || []);
         renderServices(); renderDays(); renderMine();
-      }).catch(function (e) { console.error(e); renderPanel([], []); });
+      }).catch(function (e) { console.error(e); if (!services.length) services = normalizeServices([]); renderPanel([], []); });
     }
     function startPolling() {
       stopPolling();
@@ -1069,6 +1208,7 @@
     /* ============ Painel: renderização ============ */
     function bookingCard(b, withActions) {
       var wa = "https://wa.me/" + (digits(b.phone).length <= 11 ? "55" + digits(b.phone) : digits(b.phone));
+      var loc = splitLocal(b);
       var html =
         '<div class="top"><div><span class="who">' + esc(b.name) + '</span><div class="svc-name">' + esc(b.service_name) + " · " + money(b.price) + " · " + esc(b.payment) + '</div></div>' +
         '<span class="status ' + esc(b.status) + '">' + statusLabel(b.status) + "</span></div>" +
@@ -1076,7 +1216,8 @@
         "<div><small>Dia</small><b>" + fmtDate(b.date) + "</b></div>" +
         "<div><small>Horário</small><b>" + esc(b.time) + "</b></div>" +
         "<div><small>Telefone</small><b>" + esc(b.phone) + "</b></div>" +
-        "<div><small>Endereço</small><b>" + esc(b.address) + "</b></div>" +
+        (loc.location ? "<div><small>Local do atendimento</small><b>" + esc(loc.location) + "</b></div>" : "") +
+        "<div><small>Endereço</small><b>" + esc(loc.address) + "</b></div>" +
         "</div>";
       if (withActions) {
         html += '<div class="actions">';
@@ -1230,54 +1371,47 @@
       }
     }
 
-    /* ----- serviços (admin) ----- */
+    /* ----- serviços (admin): um cartão grande por técnica ----- */
     function renderSvcAdmin() {
-      var tb = $("svcAdminBody");
-      tb.innerHTML = "";
+      var list = $("svcAdminList");
+      if (!list) return;
+      list.innerHTML = "";
+      var promoOn = promoActive(dstr(new Date()));
       services.forEach(function (s) {
-        var tr = document.createElement("tr");
-        tr.innerHTML =
-          '<td><input type="text" value="' + esc(s.name) + '" data-f="name" /></td>' +
-          '<td><input type="number" value="' + esc(s.duration) + '" data-f="duration" min="10" step="5" style="max-width:100px" /></td>' +
-          '<td><input type="number" value="' + esc(s.price) + '" data-f="price" min="0" step="1" style="max-width:110px" /></td>' +
-          '<td><button class="btn small" data-save="' + esc(s.id) + '">Salvar</button></td>' +
-          '<td><button class="btn small bad" data-del="' + esc(s.id) + '">Excluir</button></td>';
-        tb.appendChild(tr);
+        var card = document.createElement("article");
+        card.className = "svc-edit";
+        card.innerHTML =
+          '<div class="svc-edit-head"><div><h3>' + esc(s.name) + '</h3><p class="dur">Duração: ' + esc(s.duration) + ' min</p></div>' +
+          '<div class="big-price"><small>Preço normal</small>' + money(s.price) + "</div></div>" +
+          '<div class="svc-edit-body"><div class="svc-edit-fields">' +
+          '<div class="field"><label class="f">Nome da técnica</label><input type="text" data-f="name" value="' + esc(s.name) + '" /></div>' +
+          '<div class="field"><label class="f">Preço normal (R$)</label><input type="number" data-f="price" value="' + esc(s.price) + '" min="0" step="1" /></div>' +
+          '<div class="field"><label class="f">Duração (min)</label><input type="number" data-f="duration" value="' + esc(s.duration) + '" min="10" step="5" /></div>' +
+          "</div>" +
+          (promoOn ? '<p class="promo-note">Promoção até 17/12: esta técnica está saindo por ' + money(SETTINGS.promo_price) + ' para a cliente — e o preço normal acima continua aparecendo no site.</p>' : "") +
+          '<button class="btn" type="button" data-save="' + esc(s.id) + '">Salvar alterações</button></div>';
+        list.appendChild(card);
       });
-      Array.prototype.forEach.call(tb.querySelectorAll("[data-save]"), function (btn) {
+      Array.prototype.forEach.call(list.querySelectorAll("[data-save]"), function (btn) {
         btn.addEventListener("click", function () {
-          var tr = btn.closest("tr");
+          var card = btn.closest(".svc-edit");
+          var svc = null;
+          services.forEach(function (x) { if (x.id === btn.dataset.save) svc = x; });
           var body = {
-            name: tr.querySelector('[data-f="name"]').value.trim(),
-            duration: parseInt(tr.querySelector('[data-f="duration"]').value, 10),
-            price: parseFloat(tr.querySelector('[data-f="price"]').value)
+            name: card.querySelector('[data-f="name"]').value.trim(),
+            duration: parseInt(card.querySelector('[data-f="duration"]').value, 10),
+            price: parseFloat(card.querySelector('[data-f="price"]').value)
           };
           if (!body.name || !(body.duration > 0) || !(body.price >= 0)) { toast("Confira nome, duração e preço.", "err"); return; }
-          sb("services?id=eq." + encodeURIComponent(btn.dataset.save), { method: "PATCH", body: body })
-            .then(function () { toast("Técnica atualizada — já aparece para as clientes.", "ok"); loadPanelData(false); })
-            .catch(function () { toast("Não consegui salvar a técnica.", "err"); });
-        });
-      });
-      Array.prototype.forEach.call(tb.querySelectorAll("[data-del]"), function (btn) {
-        btn.addEventListener("click", function () {
-          sb("services?id=eq." + encodeURIComponent(btn.dataset.del), { method: "DELETE" })
-            .then(function () { toast("Técnica excluída.", "ok"); loadPanelData(false); })
-            .catch(function () { toast("Não consegui excluir a técnica.", "err"); });
+          btn.disabled = true;
+          var req = (svc && svc._db)
+            ? sb("services?id=eq." + encodeURIComponent(btn.dataset.save), { method: "PATCH", body: body })
+            : sb("services", { method: "POST", body: { id: btn.dataset.save, name: body.name, duration: body.duration, price: body.price } });
+          req.then(function () { toast("Técnica atualizada — já aparece para as clientes.", "ok"); loadPanelData(false); })
+            .catch(function () { toast("Não consegui salvar a técnica.", "err"); btn.disabled = false; });
         });
       });
     }
-    $("btnAddSvc").addEventListener("click", function () {
-      var name = $("newSvcName").value.trim();
-      var dur = parseInt($("newSvcDur").value, 10);
-      var price = parseFloat($("newSvcPrice").value);
-      if (!name || !(dur > 0) || !(price >= 0)) { toast("Preencha nome, duração e preço da nova técnica.", "err"); return; }
-      sb("services", { method: "POST", body: { id: uid("sv"), name: name, duration: dur, price: price } })
-        .then(function () {
-          $("newSvcName").value = ""; $("newSvcDur").value = ""; $("newSvcPrice").value = "";
-          toast("Técnica adicionada!", "ok"); loadPanelData(false);
-        })
-        .catch(function () { toast("Não consegui adicionar a técnica.", "err"); });
-    });
 
     /* ----- configurações ----- */
     var DAY_NAMES = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
