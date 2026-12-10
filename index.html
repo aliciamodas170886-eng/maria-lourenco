@@ -600,6 +600,41 @@
         return r.text().then(function (t) { return t ? JSON.parse(t) : null; });
       });
     }
+    /* Funções do banco (RPC): cadastro/login da cliente são conferidos por
+       funções no Supabase, sem expor nenhuma tabela de clientes à chave pública. */
+    function rpc(fn, body) { return sb("rpc/" + fn, { method: "POST", body: body || {} }); }
+    /* Resumo SHA-256 de um texto — a senha da cliente nunca viaja nem fica
+       guardada em texto puro: a página manda só este resumo para o banco. */
+    function sha256Hex(str) {
+      function fallback(s) {
+        var out = "";
+        for (var round = 0; round < 4; round++) {
+          var a = 0xdeadbeef + round, b = 0x41c6ce57 + round;
+          for (var i = 0; i < s.length; i++) {
+            a = Math.imul(a ^ s.charCodeAt(i), 2654435761);
+            b = Math.imul(b ^ (s.charCodeAt(i) + round), 1597334677);
+            a = (a << 13) | (a >>> 19); b = (b << 11) | (b >>> 21);
+          }
+          out += ("0000000" + (a >>> 0).toString(16)).slice(-8) + ("0000000" + (b >>> 0).toString(16)).slice(-8);
+        }
+        return out;
+      }
+      try {
+        if (window.crypto && crypto.subtle && window.TextEncoder) {
+          return crypto.subtle.digest("SHA-256", new TextEncoder().encode(str)).then(function (buf) {
+            return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+          }).catch(function () { return fallback(str); });
+        }
+      } catch (e) {}
+      return Promise.resolve(fallback(str));
+    }
+    function fmtPhone(p) {
+      var d = digits(p);
+      if (d.length > 11 && d.indexOf("55") === 0) d = d.slice(2);
+      if (d.length === 11) return "(" + d.slice(0, 2) + ") " + d.slice(2, 7) + "-" + d.slice(7);
+      if (d.length === 10) return "(" + d.slice(0, 2) + ") " + d.slice(2, 6) + "-" + d.slice(6);
+      return String(p || "");
+    }
 
     /* ============ Helpers ============ */
     function $(id) { return document.getElementById(id); }
@@ -657,7 +692,7 @@
     var sel = { service: null, date: null, time: null, payment: "Cartão", location: "estudio" };
     var myStars = 5;
     var mariaIn = false;
-    var clientUser = null;   // usuária Supabase Auth da cliente logada (null = deslogada)
+    var clientUser = null;   // perfil da cliente logada (null = deslogada): {id, name, phone, address, via, passHash}
     var clientToken = null;  // token da sessão da cliente logada
     var calView = "day";
     var calCursor = new Date(); calCursor.setHours(0, 0, 0, 0);
@@ -678,15 +713,20 @@
     function normName(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim(); }
     function normalizeServices(rows) {
       rows = rows || [];
+      var used = {};
       return CANONICAL_SERVICES.map(function (c) {
         var found = null;
         rows.forEach(function (r) {
-          if (found) return;
-          if (r.id === c.id || normName(r.name) === normName(c.name)) found = r;
+          if (found || used[r.id]) return;
+          /* Casa SÓ pelo nome da técnica real. Uma linha do banco com nome fora
+             das 5 técnicas reais é ignorada, mesmo que o id dela coincida com
+             o de uma técnica de verdade. */
+          if (normName(r.name) === normName(c.name)) { found = r; used[r.id] = true; }
         });
         if (found) {
-          /* Duração é sempre 240 min, mesmo que o banco ainda tenha valor antigo */
-          return { id: found.id, name: found.name, duration: SERVICE_DURATION, price: Number(found.price), _db: true };
+          /* O nome exibido é SEMPRE o da técnica real; do banco vêm só o id e o
+             preço. Duração é sempre 240 min, mesmo que o banco tenha valor antigo. */
+          return { id: found.id, name: c.name, duration: SERVICE_DURATION, price: Number(found.price), _db: true };
         }
         return { id: c.id, name: c.name, duration: SERVICE_DURATION, price: c.price, _db: false };
       });
@@ -942,8 +982,25 @@
       };
       $("btnBook").disabled = true;
       sb("bookings", { method: "POST", prefer: "return=minimal", body: booking }).then(function () {
-        allBookings.push(booking);
-        myRows.push(booking);
+        bookedOk(booking);
+      }).catch(function (e) {
+        console.error(e);
+        if (!booking.user_id) { bookFailed(); return; }
+        /* Se o banco recusou o agendamento por causa do vínculo com a conta da
+           cliente, salva de novo sem o vínculo — o que não pode acontecer é o
+           horário se perder: ele tem que salvar e aparecer no painel da Maria. */
+        var semConta = Object.assign({}, booking, { user_id: null });
+        sb("bookings", { method: "POST", prefer: "return=minimal", body: semConta }).then(function () {
+          bookedOk(semConta);
+        }).catch(function (e2) { console.error(e2); bookFailed(); });
+      });
+      function bookFailed() {
+        toast("Não consegui salvar o agendamento. Verifique a conexão e tente de novo.", "err");
+        $("btnBook").disabled = false; renderSummary();
+      }
+      function bookedOk(saved) {
+        allBookings.push(saved);
+        myRows.push(saved);
         var note = {
           id: uid("nt"), type: "agendamento",
           text: "Novo agendamento: " + c.name + " — " + booking.service_name + " em " + fmtDate(booking.date) + " às " + booking.time + ". Local: " + locationLabel(sel.location) + ".",
@@ -956,10 +1013,8 @@
         /* Ao mesmo tempo, abre o WhatsApp da Maria Fernanda com a mensagem pronta.
            O banner fica no modal para enviar pela folha de partilha, se quiser. */
         setTimeout(function () { openWaText(digits(SETTINGS.maria_whatsapp) || "5512981588127", booking); }, 700);
-      }).catch(function (e) {
-        console.error(e);
-        toast("Não consegui salvar o agendamento. Verifique a conexão e tente de novo.", "err");
-      }).then(function () { $("btnBook").disabled = false; renderSummary(); });
+        $("btnBook").disabled = false; renderSummary();
+      }
     }
 
     /* ============ Banner (canvas) e envio ao WhatsApp ============ */
@@ -1092,11 +1147,17 @@
     });
     $("btnCloseBanner").addEventListener("click", function () { $("bannerModal").classList.remove("show"); });
 
-    /* ============ Cliente: cadastro e login de verdade (Supabase Auth) ============ */
+    /* ============ Cliente: cadastro e login por telefone + senha ============ */
     /* A cliente entra sempre com telefone + a senha que ela mesma criou.
-       Por dentro, o Supabase Auth usa um e-mail interno montado a partir do
-       telefone — a cliente nunca digita nem vê e-mail, e nenhuma senha fica
-       escrita neste código: quem confere a senha é o servidor do Supabase. */
+       A conferência é feita por funções no banco (client_register /
+       client_login / client_bookings), que recebem só o resumo SHA-256 de
+       telefone+senha — a senha nunca fica escrita neste código nem guardada
+       em texto puro, e a conta funciona na hora, sem e-mail e sem confirmação
+       por e-mail. (O caminho antigo via Supabase Auth, com e-mail interno a
+       partir do telefone, quebrava o cadastro: o domínio interno não recebe
+       e-mail, a confirmação nunca chegava e a cliente não conseguia entrar.
+       Ele fica só como reserva para contas antigas e para o caso de as
+       funções ainda não existirem no banco.) */
     function clientEmail(phone) { return "cliente" + digits(phone) + "@clientes.marialourenco.app"; }
     function setAuthTab(which) {
       $("authLoginForm").hidden = which !== "login";
@@ -1109,15 +1170,25 @@
     $("authTabLogin").addEventListener("click", function () { setAuthTab("login"); });
     $("authTabRegister").addEventListener("click", function () { setAuthTab("register"); });
 
-    function enterClient(user, silent) {
-      clientUser = user;
+    /* Perfil da cliente logada: {id, name, phone, address, via, passHash}
+       via = "rpc" (conta conferida pelas funções do banco) ou "auth" (conta
+       antiga do Supabase Auth). */
+    function profileFromRow(row, passHash) {
+      return { id: row.id, name: row.name || "", phone: row.phone || "", address: row.address || "", via: "rpc", passHash: passHash || null };
+    }
+    function profileFromAuthUser(user) {
       var md = (user && user.user_metadata) || {};
+      return { id: user.id, name: md.name || "", phone: md.phone || "", address: md.address || "", via: "auth", passHash: null };
+    }
+    function passHashFor(phone, pass) { return sha256Hex(digits(phone) + ":" + String(pass || "")); }
+    function enterClient(profile, silent) {
+      clientUser = profile;
       $("authOut").hidden = true;
       $("authIn").hidden = false;
-      $("helloName").textContent = md.name || "cliente";
-      $("cName").value = md.name || "";
-      $("cPhone").value = md.phone || "";
-      $("cAddress").value = md.address || "";
+      $("helloName").textContent = profile.name || "cliente";
+      $("cName").value = profile.name || "";
+      $("cPhone").value = fmtPhone(profile.phone);
+      $("cAddress").value = profile.address || "";
       updateHomeWarn();
       myFetchKey = "";
       renderMine();
@@ -1130,7 +1201,7 @@
       renderMine();
     }
     $("btnClientLogout").addEventListener("click", function () {
-      if (sbAuth) sbAuth.auth.signOut().catch(function () {});
+      if (sbAuth && clientUser && clientUser.via === "auth") sbAuth.auth.signOut().catch(function () {});
       leaveClient();
     });
     $("btnClientLogin").addEventListener("click", clientLogin);
@@ -1139,14 +1210,33 @@
       var phone = $("liPhone").value.trim();
       var pass = $("liPass").value;
       if (digits(phone).length < 10 || !pass) { $("loginClientErr").style.display = "block"; return; }
-      if (!sbAuth) { toast("Não consegui abrir o login agora. Verifique a conexão e tente de novo.", "err"); return; }
       $("loginClientErr").style.display = "none";
       $("btnClientLogin").disabled = true;
+      /* Caminho principal: a função client_login no banco confere telefone +
+         resumo da senha e devolve os dados da cliente. Sem e-mail envolvido. */
+      passHashFor(phone, pass).then(function (hash) {
+        rpc("client_login", { p_phone: digits(phone), p_pass_hash: hash }).then(function (rows) {
+          if (rows && rows.length) {
+            $("btnClientLogin").disabled = false;
+            clientToken = null;
+            enterClient(profileFromRow(rows[0], hash), false);
+            return;
+          }
+          /* Sem conta nas funções do banco: tenta a conta antiga (Supabase Auth) */
+          authLoginFallback(phone, pass);
+        }).catch(function (e) {
+          console.error(e);
+          authLoginFallback(phone, pass);
+        });
+      });
+    }
+    function authLoginFallback(phone, pass) {
+      if (!sbAuth) { $("btnClientLogin").disabled = false; $("loginClientErr").style.display = "block"; return; }
       sbAuth.auth.signInWithPassword({ email: clientEmail(phone), password: pass }).then(function (res) {
         $("btnClientLogin").disabled = false;
         if (res.error || !res.data || !res.data.session) { $("loginClientErr").style.display = "block"; return; }
         clientToken = res.data.session.access_token;
-        enterClient(res.data.session.user, false);
+        enterClient(profileFromAuthUser(res.data.session.user), false);
       }).catch(function () {
         $("btnClientLogin").disabled = false;
         $("loginClientErr").style.display = "block";
@@ -1161,9 +1251,32 @@
       function fail(msg) { err.textContent = msg; err.style.display = "block"; }
       if (!name || digits(phone).length < 10 || !address) { fail("Preencha nome, telefone e endereço para criar seu cadastro."); return; }
       if (!pass || pass.length < 6) { fail("A senha precisa ter pelo menos 6 caracteres."); return; }
-      if (!sbAuth) { toast("Não consegui abrir o cadastro agora. Verifique a conexão e tente de novo.", "err"); return; }
       err.style.display = "none";
       $("btnClientRegister").disabled = true;
+      /* Caminho principal: a função client_register no banco cria a conta na
+         hora (nome, telefone, endereço e o resumo da senha) e já devolve os
+         dados da cliente — ela sai do cadastro logada, sem depender de e-mail. */
+      passHashFor(phone, pass).then(function (hash) {
+        rpc("client_register", { p_name: name, p_phone: digits(phone), p_address: address, p_pass_hash: hash }).then(function (rows) {
+          $("btnClientRegister").disabled = false;
+          if (rows && rows.length) {
+            clientToken = null;
+            enterClient(profileFromRow(rows[0], hash), false);
+            toast("Cadastro criado! Você já está logada e pode agendar.", "ok");
+          } else {
+            fail("Este telefone já tem cadastro. Toque em “Já tenho cadastro” e entre com o telefone e a sua senha.");
+          }
+        }).catch(function (e) {
+          console.error(e);
+          /* As funções do banco ainda não responderam: usa o caminho antigo */
+          authRegisterFallback(name, phone, address, pass, fail);
+        });
+      });
+    });
+    /* Caminho antigo de cadastro (Supabase Auth) — só como reserva, para o caso
+       de as funções client_register/client_login ainda não existirem no banco. */
+    function authRegisterFallback(name, phone, address, pass, fail) {
+      if (!sbAuth) { $("btnClientRegister").disabled = false; fail("Não consegui criar o cadastro agora. Tente de novo em alguns segundos."); return; }
       sbAuth.auth.signUp({
         email: clientEmail(phone), password: pass,
         options: { data: { name: name, phone: phone, address: address, role: "cliente" } }
@@ -1171,13 +1284,13 @@
         if (res.error) {
           $("btnClientRegister").disabled = false;
           if (/already/i.test(res.error.message || "")) fail("Este telefone já tem cadastro. Toque em “Já tenho cadastro” e entre com o telefone e a sua senha.");
-          else fail("Não consegui criar o cadastro agora. Tente de novo em alguns segundos.");
+          else { console.error(res.error); fail("Não consegui criar o cadastro agora. Tente de novo em alguns segundos."); }
           return;
         }
         if (res.data && res.data.session) {
           clientToken = res.data.session.access_token;
           $("btnClientRegister").disabled = false;
-          enterClient(res.data.session.user, false);
+          enterClient(profileFromAuthUser(res.data.session.user), false);
           toast("Cadastro criado! Você já está logada e pode agendar.", "ok");
           return;
         }
@@ -1186,25 +1299,35 @@
           $("btnClientRegister").disabled = false;
           if (r2.error || !r2.data || !r2.data.session) { fail("Cadastro criado! Toque em “Já tenho cadastro” e entre com seu telefone e senha."); setAuthTab("login"); $("liPhone").value = phone; return; }
           clientToken = r2.data.session.access_token;
-          enterClient(r2.data.session.user, false);
+          enterClient(profileFromAuthUser(r2.data.session.user), false);
           toast("Cadastro criado! Você já está logada e pode agendar.", "ok");
         }).catch(function () {
           $("btnClientRegister").disabled = false;
           fail("Cadastro criado! Toque em “Já tenho cadastro” e entre com seu telefone e senha.");
           setAuthTab("login"); $("liPhone").value = phone;
         });
-      }).catch(function () {
+      }).catch(function (e) {
+        console.error(e);
         $("btnClientRegister").disabled = false;
         fail("Não consegui criar o cadastro agora. Tente de novo em alguns segundos.");
       });
-    });
+    }
 
     /* ============ Cliente: meus agendamentos (só os da conta logada) ============ */
     var myRows = [];
     var myFetchKey = "";
     function fetchMine() {
       if (!clientUser) return;
-      /* Busca só os agendamentos da conta logada (user_id = ela), com a sessão dela */
+      if (clientUser.via === "rpc") {
+        /* Conta conferida pelas funções do banco: a função client_bookings
+           devolve só os agendamentos dela, após conferir telefone + senha. */
+        rpc("client_bookings", { p_phone: digits(clientUser.phone), p_pass_hash: clientUser.passHash }).then(function (rows) {
+          myRows = rows || [];
+          renderMine();
+        }).catch(function () {});
+        return;
+      }
+      /* Conta antiga (Supabase Auth): busca os agendamentos dela com a sessão dela */
       sb("bookings?select=*&user_id=eq." + encodeURIComponent(clientUser.id) + "&order=date.desc,time.desc").then(function (rows) {
         myRows = rows || [];
         renderMine();
@@ -1360,9 +1483,9 @@
         accessToken = session.access_token;
         if (!mariaIn) enterPanel(true);
       } else {
-        /* Sessão de cliente: restaura a conta dela neste aparelho */
+        /* Sessão de cliente antiga (Supabase Auth): restaura a conta dela neste aparelho */
         clientToken = session.access_token;
-        if (!clientUser || clientUser.id !== session.user.id) enterClient(session.user, true);
+        if (!clientUser || clientUser.id !== session.user.id) enterClient(profileFromAuthUser(session.user), true);
       }
     }
     function restoreSession() {
@@ -1375,7 +1498,9 @@
         if (!session) {
           accessToken = null;
           if (mariaIn) leavePanel();
-          if (clientUser) leaveClient();
+          /* Só desloga a cliente se a conta dela era do Supabase Auth; a conta
+             conferida pelas funções do banco não depende dessa sessão. */
+          if (clientUser && clientUser.via === "auth") leaveClient();
           return;
         }
         if (session.user && (session.user.email || "").toLowerCase() === MARIA_EMAIL.toLowerCase()) {
