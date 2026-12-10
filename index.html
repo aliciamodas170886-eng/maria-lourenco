@@ -86,7 +86,7 @@
 
       label.f{ display:block; font-weight:600; margin:0 0 6px; font-size:.95rem; }
       .field{ margin-bottom:14px; }
-      input[type="text"],input[type="tel"],input[type="password"],input[type="number"],input[type="date"],input[type="time"],select,textarea{
+      input[type="text"],input[type="email"],input[type="tel"],input[type="password"],input[type="number"],input[type="date"],input[type="time"],select,textarea{
         width:100%; padding:11px 13px; border:1.5px solid var(--line); border-radius:12px;
         background:var(--card); color:var(--ink); font-family:inherit; font-size:1rem;
       }
@@ -330,7 +330,7 @@
 
         <section class="block">
           <h2><span class="n">3</span> Dia e horário</h2>
-          <p class="hint">No máximo 2 agendamentos por dia, com pelo menos 5 horas entre uma aplicação e outra. Horário já agendado some da lista.</p>
+          <p class="hint">Cada técnica dura 4 horas (240 min). No máximo 2 agendamentos por dia, com pelo menos 5 horas entre o início de uma aplicação e o início da outra. Horários que já passaram ou estão ocupados não aparecem.</p>
           <div class="card">
             <div class="days" id="dayChips"></div>
             <div class="slots" id="slotBox"></div>
@@ -387,6 +387,7 @@
           <h2><span class="n">6</span> Confirmar agendamento</h2>
           <div class="card">
             <div class="summary" id="bookSummary"><p class="hint" style="margin:0">Escolha a técnica, o dia e o horário para ver o resumo aqui.</p></div>
+            <p class="hint" style="margin:12px 0 0">Ao tocar em <b>Confirmar agendamento</b>, seu horário é salvo na hora e aparece no painel da Maria como <b>Aguardando confirmação</b>. Em seguida abre o WhatsApp da Maria Fernanda com a mensagem completa do agendamento — é só enviar. O banner bonito do agendamento aparece logo depois na tela, para enviar também pelo botão verde, escolhendo a Maria Fernanda. A sua confirmação chega pela resposta dela no WhatsApp.</p>
             <button class="btn" id="btnBook" type="button" style="width:100%;margin-top:16px" disabled>Confirmar agendamento</button>
           </div>
         </section>
@@ -415,10 +416,10 @@
         <div id="loginBox">
           <div class="card login-card">
             <h2 style="font-family:'Playfair Display',serif;margin:0 0 6px">Área da Maria</h2>
-            <p class="hint">Entre com seu usuário e senha para ver e aprovar os agendamentos.</p>
-            <div class="field"><label class="f" for="lgUser">Usuário</label><input type="text" id="lgUser" autocomplete="username" placeholder="maria" /></div>
+            <p class="hint">Entre com seu e-mail e senha para ver e aprovar os agendamentos. A entrada fica salva neste aparelho.</p>
+            <div class="field"><label class="f" for="lgUser">E-mail</label><input type="email" id="lgUser" autocomplete="username" value="mariaduda170886@gmail.com" /></div>
             <div class="field"><label class="f" for="lgPass">Senha</label><input type="password" id="lgPass" autocomplete="current-password" placeholder="Sua senha" /></div>
-            <p class="hint" id="loginErr" style="color:var(--bad);display:none;font-weight:600">Usuário ou senha incorretos. Tente de novo.</p>
+            <p class="hint" id="loginErr" style="color:var(--bad);display:none;font-weight:600">E-mail ou senha incorretos. Tente de novo.</p>
             <button class="btn" id="btnLogin" type="button" style="width:100%">Entrar no painel</button>
           </div>
         </div>
@@ -447,13 +448,13 @@
 
           <section class="block">
             <h2>Esperando aprovação</h2>
-            <p class="hint">Aceite ou recuse — ao recusar, o horário volta a ficar livre para outra cliente.</p>
+            <p class="hint">Toque em ACEITAR para confirmar aqui no painel e depois responda a cliente no WhatsApp dela — é essa resposta que confirma para a cliente. Ao recusar, o horário volta a ficar livre para outra cliente.</p>
             <div id="pendingList"></div>
           </section>
 
           <section class="block">
             <h2>Técnicas e preços</h2>
-            <p class="hint">São só as 5 técnicas do estúdio, cada uma num cartão grande. É só mudar o nome, o preço ou a duração dentro do cartão e tocar em Salvar — aparece na hora na página da cliente.</p>
+            <p class="hint">São só as 5 técnicas do estúdio, cada uma num cartão grande. É só mudar o nome ou o preço dentro do cartão e tocar em Salvar — aparece na hora na página da cliente. A duração é fixa: 4 horas (240 min) para todas as técnicas.</p>
             <div id="svcAdminList"></div>
           </section>
 
@@ -520,27 +521,35 @@
     <div class="modal-bg" id="bannerModal">
       <div class="modal">
         <h2 style="font-family:'Playfair Display',serif;margin:0 0 4px">Agendamento feito!</h2>
-        <p class="hint">Seu horário já está salvo e aparece no painel da Maria. Agora envie o banner pelo WhatsApp para ela ver na hora:</p>
+        <p class="hint">Seu horário já está salvo e aparece agora no painel da Maria como <b>Aguardando confirmação</b>. O WhatsApp dela também foi aberto com a mensagem completa do agendamento — é só enviar por lá. Para mandar este banner junto, toque no botão verde abaixo e escolha a Maria Fernanda na partilha. Se o WhatsApp não abriu sozinho, use o botão “Abrir WhatsApp com a mensagem”. A Maria confirma no painel e responde você no WhatsApp — a sua confirmação chega pela resposta dela.</p>
         <img id="bannerImg" alt="Banner do agendamento com nome, dia, horário, técnica e valor" />
-        <button class="btn wa" id="btnShareBanner" type="button" style="width:100%;margin-top:16px">Enviar pelo WhatsApp</button>
+        <button class="btn wa" id="btnShareBanner" type="button" style="width:100%;margin-top:16px">Enviar banner no WhatsApp da Maria</button>
+        <button class="btn ghost" id="btnWaText" type="button" style="width:100%;margin-top:10px">Abrir WhatsApp com a mensagem</button>
         <button class="btn ghost" id="btnCloseBanner" type="button" style="width:100%;margin-top:10px">Fechar</button>
       </div>
     </div>
 
     <div id="toasts" aria-live="polite"></div>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
     <script>
-    /* ============ Supabase (API REST) ============ */
+    /* ============ Supabase (API REST + Auth) ============ */
     var SB_URL = "https://ejfegjtwnqaltozityvr.supabase.co";
     var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVqZmVnanR3bnFhbHRveml0eXZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTE0NTMsImV4cCI6MjExMjQ4NzQ1M30.sUQe6WEUABCx4digRpEpYHtJrA2TCyak5hqwQrhQKzY";
-    var MARIA_USER = "maria";
-    var MARIA_PASS = "maria2026";
+    /* Login de verdade: o painel entra pelo Supabase Auth (signInWithPassword).
+       Nenhuma senha — nem resumo de senha — fica no código. A sessão autenticada
+       fica salva pelo próprio Supabase e o painel só abre com sessão válida. */
+    var sbAuth = null;
+    try { if (window.supabase && window.supabase.createClient) sbAuth = window.supabase.createClient(SB_URL, SB_KEY); } catch (e) { sbAuth = null; }
+    var accessToken = null; // token da sessão autenticada da Maria (quando logada)
 
     function sb(path, opts) {
       opts = opts || {};
       var headers = {
         "apikey": SB_KEY,
-        "Authorization": "Bearer " + SB_KEY,
+        /* Com sessão da Maria, as chamadas vão autenticadas; sem sessão, vão com a
+           chave pública (anon), que não lê nome/telefone/endereço de agendamentos. */
+        "Authorization": "Bearer " + (accessToken || SB_KEY),
         "Content-Type": "application/json"
       };
       if (opts.prefer) headers["Prefer"] = opts.prefer;
@@ -618,13 +627,15 @@
     var pollTimer = null;
     var lastBanner = null; // {blob, booking}
 
+    /* Duração fixa de TODAS as técnicas: 4 horas = 240 minutos */
+    var SERVICE_DURATION = 240;
     /* As 5 técnicas reais do estúdio — só estas aparecem no site */
     var CANONICAL_SERVICES = [
-      { id: "vlux", name: "Volume Luxo", duration: 120, price: 160 },
-      { id: "vbr", name: "Volume Brasileiro", duration: 120, price: 140 },
-      { id: "vbrm", name: "Volume Brasileiro Marrom", duration: 120, price: 140 },
-      { id: "vegi", name: "Volume Egípcio", duration: 120, price: 130 },
-      { id: "fox", name: "Efeito Fox", duration: 120, price: 160 }
+      { id: "vlux", name: "Volume Luxo", duration: 240, price: 160 },
+      { id: "vbr", name: "Volume Brasileiro", duration: 240, price: 140 },
+      { id: "vbrm", name: "Volume Brasileiro Marrom", duration: 240, price: 140 },
+      { id: "vegi", name: "Volume Egípcio", duration: 240, price: 130 },
+      { id: "fox", name: "Efeito Fox", duration: 240, price: 160 }
     ];
     function normName(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim(); }
     function normalizeServices(rows) {
@@ -636,9 +647,10 @@
           if (r.id === c.id || normName(r.name) === normName(c.name)) found = r;
         });
         if (found) {
-          return { id: found.id, name: found.name, duration: Number(found.duration) || c.duration, price: Number(found.price), _db: true };
+          /* Duração é sempre 240 min, mesmo que o banco ainda tenha valor antigo */
+          return { id: found.id, name: found.name, duration: SERVICE_DURATION, price: Number(found.price), _db: true };
         }
-        return { id: c.id, name: c.name, duration: c.duration, price: c.price, _db: false };
+        return { id: c.id, name: c.name, duration: SERVICE_DURATION, price: c.price, _db: false };
       });
     }
 
@@ -655,7 +667,7 @@
       return Promise.all([
         sb("services?select=*&order=name"),
         sb("settings?select=*&id=eq.1"),
-        sb("bookings?select=date,time,duration,status&order=date,time"),
+        sb("bookings?select=date,time,duration,status,service_id&order=date,time"),
         sb("reviews?select=name,stars,text,date&order=date.desc&limit=30")
       ]).then(function (res) {
         services = normalizeServices(res[0]);
@@ -706,7 +718,7 @@
         var priceHtml = promo
           ? '<span class="norm"><small>Preço normal</small>' + money(s.price) + '</span><span class="promo-line">Promoção até 17/12: <b>' + money(SETTINGS.promo_price) + '</b></span>'
           : '<span class="now">' + money(s.price) + '</span>';
-        btn.innerHTML = '<span class="nm">' + esc(s.name) + '</span><span class="dt">Duração: ' + esc(s.duration) + ' min</span><span class="pr">' + priceHtml + "</span>";
+        btn.innerHTML = '<span class="nm">' + esc(s.name) + '</span><span class="dt">Duração: 4 horas (240 min)</span><span class="pr">' + priceHtml + "</span>";
         btn.addEventListener("click", function () {
           sel.service = s; sel.time = null;
           renderServices(); renderSlots(); renderSummary();
@@ -756,7 +768,7 @@
       if (!dateStr || !sel.service) return [];
       var taken = dayBookings(dateStr);
       if (taken.length >= 2) return []; // no máximo 2 agendamentos por dia
-      var dur = Number(sel.service.duration) || 60;
+      var dur = SERVICE_DURATION; // todas as técnicas duram 240 min (4 horas)
       var open = toMin(SETTINGS.open_time), close = toMin(SETTINGS.close_time);
       var ls = toMin(SETTINGS.lunch_start), le = toMin(SETTINGS.lunch_end);
       var step = Number(SETTINGS.step_minutes) || 60;
@@ -779,7 +791,7 @@
       if (!sel.date) { box.innerHTML = '<div class="empty-note">Nenhum dia de atendimento nos próximos dias.</div>'; return; }
       var slots = freeSlots(sel.date);
       if (!slots.length) {
-        box.innerHTML = '<div class="empty-note">Sem horários livres neste dia (limite de 2 agendamentos por dia, com 5 horas entre aplicações). Escolha outro dia.</div>';
+        box.innerHTML = '<div class="empty-note">Sem horários livres neste dia. Cada técnica dura 4 horas, são no máximo 2 agendamentos por dia e precisa de 5 horas entre uma aplicação e outra. Escolha outro dia.</div>';
         return;
       }
       slots.forEach(function (t) {
@@ -820,7 +832,7 @@
         '<div class="row"><span>Técnica</span><b>' + esc(sel.service.name) + "</b></div>" +
         '<div class="row"><span>Dia</span><b>' + fmtDate(sel.date) + "</b></div>" +
         '<div class="row"><span>Horário</span><b>' + sel.time + "</b></div>" +
-        '<div class="row"><span>Duração</span><b>' + sel.service.duration + " min</b></div>" +
+        '<div class="row"><span>Duração</span><b>4 horas (240 min)</b></div>' +
         '<div class="row"><span>Local</span><b>' + locationLabel(sel.location) + "</b></div>" +
         (sel.location === "casa" ? '<p class="hint" style="margin:6px 0 0">Atendemos a domicílio — o valor do transporte do Uber ou 99 é pago pela cliente. O atendimento será no endereço que você cadastrou.</p>' : "") +
         '<div class="row"><span>Pagamento</span><b>' + esc(sel.payment) + " (no dia do atendimento)</b></div>" +
@@ -858,8 +870,10 @@
     });
 
     function revalidateAndBook(c) {
-      // Revalida o horário contra os dados mais recentes do banco (só dia/hora, sem dados de clientes)
-      sb("bookings?select=date,time,duration,status&date=eq." + sel.date).then(function (rows) {
+      // Revalida o horário contra os dados mais recentes do banco — só as colunas de
+      // horário (date, time, duration, status, service_id), sem dados de clientes:
+      // a chave pública não pode ler nome, telefone e endereço dos agendamentos.
+      sb("bookings?select=date,time,duration,status,service_id&date=eq." + sel.date).then(function (rows) {
         allBookings = allBookings.filter(function (b) { return b.date !== sel.date; }).concat(rows || []);
         if (freeSlots(sel.date).indexOf(sel.time) < 0) {
           toast("Esse horário acabou de ser ocupado. Escolha outro, por favor.", "err");
@@ -875,7 +889,7 @@
       var booking = {
         id: uid("bk"), name: c.name, phone: c.phone, address: c.address + LOC_MARK + locationLabel(sel.location),
         service_id: sel.service.id, service_name: sel.service.name,
-        duration: Number(sel.service.duration), price: price,
+        duration: SERVICE_DURATION, price: price,
         date: sel.date, time: sel.time, payment: sel.payment, status: "aguardando"
       };
       $("btnBook").disabled = true;
@@ -889,8 +903,11 @@
         };
         sb("notifications", { method: "POST", body: note }).catch(function () {});
         renderSlots(); renderSummary(); renderMine();
-        toast("Agendamento salvo! Agora envie o banner pelo WhatsApp.", "ok");
+        toast("Agendamento salvo! Abrindo o WhatsApp da Maria…", "ok");
         showBanner(booking);
+        /* Ao mesmo tempo, abre o WhatsApp da Maria Fernanda com a mensagem pronta.
+           O banner fica no modal para enviar pela folha de partilha, se quiser. */
+        setTimeout(function () { openWaText(digits(SETTINGS.maria_whatsapp) || "5512981588127", booking); }, 700);
       }).catch(function (e) {
         console.error(e);
         toast("Não consegui salvar o agendamento. Verifique a conexão e tente de novo.", "err");
@@ -927,9 +944,9 @@
       var rows = [
         ["Cliente", bk.name],
         ["Telefone", bk.phone],
-        ["Endereço", locParts.address + (locParts.location ? " (" + locParts.location + ")" : "")],
+        ["Endereço", locParts.address + " · " + (locParts.location || "No estúdio")],
         ["Dia", fmtDate(bk.date)],
-        ["Horário", bk.time],
+        ["Horário", bk.time + " · Duração: 4 horas"],
         ["Técnica", bk.service_name],
         ["Valor", money(bk.price)],
         ["Pagamento", bk.payment + " (no dia do atendimento)"]
@@ -1003,13 +1020,28 @@
         openWaText(whats, bk);
       }
     });
-    function openWaText(whats, bk) {
+    function waTextFor(bk) {
       var locParts = splitLocal(bk);
-      var msg = "Olá, Maria! Fiz um agendamento pelo site: " + bk.service_name + " em " + fmtDate(bk.date) + " às " + bk.time +
-        ". Nome: " + bk.name + " · Telefone: " + bk.phone + " · Endereço: " + locParts.address + " · Local: " + (locParts.location || "No estúdio") + " · Valor: " + money(bk.price) +
-        " · Pagamento: " + bk.payment + ". Status: Aguardando confirmação.";
-      window.open("https://wa.me/" + whats + "?text=" + encodeURIComponent(msg), "_blank");
+      return "Olá, Maria! Fiz um agendamento pelo site 💗\n" +
+        "Nome: " + bk.name + "\n" +
+        "Telefone: " + bk.phone + "\n" +
+        "Endereço: " + locParts.address + "\n" +
+        "Local: " + (locParts.location || "No estúdio") + "\n" +
+        "Dia: " + fmtDate(bk.date) + "\n" +
+        "Horário: " + bk.time + " (duração: 4 horas)\n" +
+        "Técnica: " + bk.service_name + "\n" +
+        "Valor: " + money(bk.price) + "\n" +
+        "Pagamento: " + bk.payment + " (no dia do atendimento)\n" +
+        "Status: Aguardando confirmação";
     }
+    function openWaText(whats, bk) {
+      window.open("https://wa.me/" + whats + "?text=" + encodeURIComponent(waTextFor(bk)), "_blank");
+    }
+    var btnWaText = $("btnWaText");
+    if (btnWaText) btnWaText.addEventListener("click", function () {
+      if (!lastBanner) return;
+      openWaText(digits(SETTINGS.maria_whatsapp) || "5512981588127", lastBanner.booking);
+    });
     $("btnCloseBanner").addEventListener("click", function () { $("bannerModal").classList.remove("show"); });
 
     /* ============ Cliente: meus agendamentos (consulta só pelo próprio telefone) ============ */
@@ -1120,28 +1152,65 @@
     }
     $("retryConn").addEventListener("click", loadAll);
 
-    /* ============ Painel da Maria: login ============ */
+    /* ============ Painel da Maria: login de verdade (Supabase Auth) ============ */
     $("btnLogin").addEventListener("click", tryLogin);
     $("lgPass").addEventListener("keydown", function (e) { if (e.key === "Enter") tryLogin(); });
+    $("lgUser").addEventListener("keydown", function (e) { if (e.key === "Enter") tryLogin(); });
+    function enterPanel(silent) {
+      mariaIn = true;
+      $("loginErr").style.display = "none";
+      $("loginBox").hidden = true;
+      $("panelBox").hidden = false;
+      buildSettingsForm();
+      renderPanel([], []);
+      loadPanelData(true);
+      if (!$("viewMaria").hidden) startPolling();
+      if (!silent) toast("Bem-vinda, Maria!", "ok");
+    }
+    function leavePanel() {
+      mariaIn = false; accessToken = null; stopPolling();
+      knownPending = null;
+      $("panelBox").hidden = true; $("loginBox").hidden = false; $("lgPass").value = "";
+    }
     function tryLogin() {
-      if ($("lgUser").value.trim().toLowerCase() === MARIA_USER && $("lgPass").value === MARIA_PASS) {
-        mariaIn = true;
-        $("loginErr").style.display = "none";
-        $("loginBox").hidden = true;
-        $("panelBox").hidden = false;
-        buildSettingsForm();
-        renderPanel([], []);
-        loadPanelData(true);
-        startPolling();
-        toast("Bem-vinda, Maria!", "ok");
-      } else {
+      var email = $("lgUser").value.trim();
+      var pass = $("lgPass").value;
+      if (!sbAuth) { toast("Não consegui abrir o login agora. Verifique a conexão e tente de novo.", "err"); return; }
+      if (!email || !pass) { $("loginErr").style.display = "block"; return; }
+      $("btnLogin").disabled = true;
+      sbAuth.auth.signInWithPassword({ email: email, password: pass }).then(function (res) {
+        $("btnLogin").disabled = false;
+        if (res.error || !res.data || !res.data.session) {
+          $("loginErr").style.display = "block";
+          return;
+        }
+        accessToken = res.data.session.access_token;
+        enterPanel(false);
+      }).catch(function () {
+        $("btnLogin").disabled = false;
         $("loginErr").style.display = "block";
-      }
+      });
     }
     $("btnLogout").addEventListener("click", function () {
-      mariaIn = false; stopPolling();
-      $("panelBox").hidden = true; $("loginBox").hidden = false; $("lgPass").value = "";
+      if (sbAuth) sbAuth.auth.signOut().catch(function () {});
+      leavePanel();
     });
+    /* Sessão salva: se a Maria já entrou neste aparelho, o painel abre direto com a
+       sessão autenticada dela; sem sessão válida, fica só a tela de entrar. */
+    function restoreSession() {
+      if (!sbAuth) return;
+      sbAuth.auth.getSession().then(function (res) {
+        var s = res && res.data && res.data.session;
+        if (s && s.access_token) {
+          accessToken = s.access_token;
+          if (!mariaIn) enterPanel(true);
+        }
+      }).catch(function () {});
+      sbAuth.auth.onAuthStateChange(function (event, session) {
+        accessToken = session ? session.access_token : null;
+        if (!session && mariaIn) leavePanel();
+      });
+    }
 
     /* ============ Painel: dados e atualização automática ============ */
     function loadPanelData(first) {
@@ -1162,6 +1231,14 @@
         }
         knownPending = pendingIds;
         allBookings = fresh;
+        /* Corrige no banco qualquer técnica ainda com duração diferente de 240 min */
+        if (res[1]) {
+          res[1].forEach(function (r) {
+            if (Number(r.duration) !== SERVICE_DURATION) {
+              sb("services?id=eq." + encodeURIComponent(r.id), { method: "PATCH", body: { duration: SERVICE_DURATION } }).catch(function () {});
+            }
+          });
+        }
         services = res[1] ? normalizeServices(res[1]) : services;
         if (res[2] && res[2][0]) SETTINGS = Object.assign(SETTINGS, res[2][0]);
         blockedPhones = res[3] || [];
@@ -1210,7 +1287,7 @@
       var wa = "https://wa.me/" + (digits(b.phone).length <= 11 ? "55" + digits(b.phone) : digits(b.phone));
       var loc = splitLocal(b);
       var html =
-        '<div class="top"><div><span class="who">' + esc(b.name) + '</span><div class="svc-name">' + esc(b.service_name) + " · " + money(b.price) + " · " + esc(b.payment) + '</div></div>' +
+        '<div class="top"><div><span class="who">' + esc(b.name) + '</span><div class="svc-name">' + esc(b.service_name) + " · 4 horas (240 min) · " + money(b.price) + " · " + esc(b.payment) + '</div></div>' +
         '<span class="status ' + esc(b.status) + '">' + statusLabel(b.status) + "</span></div>" +
         '<div class="hl">' +
         "<div><small>Dia</small><b>" + fmtDate(b.date) + "</b></div>" +
@@ -1381,13 +1458,14 @@
         var card = document.createElement("article");
         card.className = "svc-edit";
         card.innerHTML =
-          '<div class="svc-edit-head"><div><h3>' + esc(s.name) + '</h3><p class="dur">Duração: ' + esc(s.duration) + ' min</p></div>' +
+          '<div class="svc-edit-head"><div><h3>' + esc(s.name) + '</h3><p class="dur">Duração: 4 horas (240 min) — fixa para todas as técnicas</p></div>' +
           '<div class="big-price"><small>Preço normal</small>' + money(s.price) + "</div></div>" +
           '<div class="svc-edit-body"><div class="svc-edit-fields">' +
           '<div class="field"><label class="f">Nome da técnica</label><input type="text" data-f="name" value="' + esc(s.name) + '" /></div>' +
           '<div class="field"><label class="f">Preço normal (R$)</label><input type="number" data-f="price" value="' + esc(s.price) + '" min="0" step="1" /></div>' +
-          '<div class="field"><label class="f">Duração (min)</label><input type="number" data-f="duration" value="' + esc(s.duration) + '" min="10" step="5" /></div>' +
+          '<div class="field"><label class="f">Duração (min)</label><input type="number" data-f="duration" value="240" readonly aria-readonly="true" /></div>' +
           "</div>" +
+          '<p class="promo-note" style="background:var(--card2);color:var(--ink-soft)">Duração fixa: todas as técnicas duram 4 horas (240 minutos). Os horários livres já são calculados com 240 min, no máximo 2 por dia e 5 horas entre um atendimento e outro.</p>' +
           (promoOn ? '<p class="promo-note">Promoção até 17/12: esta técnica está saindo por ' + money(SETTINGS.promo_price) + ' para a cliente — e o preço normal acima continua aparecendo no site.</p>' : "") +
           '<button class="btn" type="button" data-save="' + esc(s.id) + '">Salvar alterações</button></div>';
         list.appendChild(card);
@@ -1399,10 +1477,10 @@
           services.forEach(function (x) { if (x.id === btn.dataset.save) svc = x; });
           var body = {
             name: card.querySelector('[data-f="name"]').value.trim(),
-            duration: parseInt(card.querySelector('[data-f="duration"]').value, 10),
+            duration: SERVICE_DURATION,
             price: parseFloat(card.querySelector('[data-f="price"]').value)
           };
-          if (!body.name || !(body.duration > 0) || !(body.price >= 0)) { toast("Confira nome, duração e preço.", "err"); return; }
+          if (!body.name || !(body.price >= 0)) { toast("Confira nome e preço.", "err"); return; }
           btn.disabled = true;
           var req = (svc && svc._db)
             ? sb("services?id=eq." + encodeURIComponent(btn.dataset.save), { method: "PATCH", body: body })
@@ -1524,6 +1602,7 @@
     });
 
     /* ============ Início ============ */
+    restoreSession();
     loadAll();
     </script>
   </body>
