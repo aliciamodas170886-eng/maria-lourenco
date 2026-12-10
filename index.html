@@ -416,10 +416,10 @@
         <div id="loginBox">
           <div class="card login-card">
             <h2 style="font-family:'Playfair Display',serif;margin:0 0 6px">Área da Maria</h2>
-            <p class="hint">Entre com seu e-mail e senha para ver e aprovar os agendamentos. A entrada fica salva neste aparelho.</p>
-            <div class="field"><label class="f" for="lgUser">E-mail</label><input type="email" id="lgUser" autocomplete="username" value="mariaduda170886@gmail.com" /></div>
+            <p class="hint">Entre com seu usuário e senha para ver e aprovar os agendamentos. A entrada fica salva neste aparelho.</p>
+            <div class="field"><label class="f" for="lgUser">Usuário</label><input type="text" id="lgUser" autocomplete="username" value="maria" placeholder="maria" /></div>
             <div class="field"><label class="f" for="lgPass">Senha</label><input type="password" id="lgPass" autocomplete="current-password" placeholder="Sua senha" /></div>
-            <p class="hint" id="loginErr" style="color:var(--bad);display:none;font-weight:600">E-mail ou senha incorretos. Tente de novo.</p>
+            <p class="hint" id="loginErr" style="color:var(--bad);display:none;font-weight:600">Usuário ou senha incorretos. Tente de novo.</p>
             <button class="btn" id="btnLogin" type="button" style="width:100%">Entrar no painel</button>
           </div>
         </div>
@@ -541,6 +541,10 @@
        fica salva pelo próprio Supabase e o painel só abre com sessão válida. */
     var sbAuth = null;
     try { if (window.supabase && window.supabase.createClient) sbAuth = window.supabase.createClient(SB_URL, SB_KEY); } catch (e) { sbAuth = null; }
+    /* A tela pede só usuário e senha. O usuário é "maria" e o e-mail real do
+       Supabase Auth fica escondido aqui no código — a Maria nunca digita nem vê e-mail. */
+    var MARIA_USERNAME = "maria";
+    var MARIA_EMAIL = "mariaduda170886@gmail.com";
     var accessToken = null; // token da sessão autenticada da Maria (quando logada)
 
     function sb(path, opts) {
@@ -1173,12 +1177,12 @@
       $("panelBox").hidden = true; $("loginBox").hidden = false; $("lgPass").value = "";
     }
     function tryLogin() {
-      var email = $("lgUser").value.trim();
+      var username = $("lgUser").value.trim().toLowerCase();
       var pass = $("lgPass").value;
       if (!sbAuth) { toast("Não consegui abrir o login agora. Verifique a conexão e tente de novo.", "err"); return; }
-      if (!email || !pass) { $("loginErr").style.display = "block"; return; }
+      if (username !== MARIA_USERNAME || !pass) { $("loginErr").style.display = "block"; return; }
       $("btnLogin").disabled = true;
-      sbAuth.auth.signInWithPassword({ email: email, password: pass }).then(function (res) {
+      sbAuth.auth.signInWithPassword({ email: MARIA_EMAIL, password: pass }).then(function (res) {
         $("btnLogin").disabled = false;
         if (res.error || !res.data || !res.data.session) {
           $("loginErr").style.display = "block";
