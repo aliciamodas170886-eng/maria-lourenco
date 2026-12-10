@@ -417,8 +417,8 @@
           <div class="card login-card">
             <h2 style="font-family:'Playfair Display',serif;margin:0 0 6px">Área da Maria</h2>
             <p class="hint">Entre com seu usuário e senha para ver e aprovar os agendamentos. A entrada fica salva neste aparelho.</p>
-            <div class="field"><label class="f" for="lgUser">Usuário</label><input type="text" id="lgUser" autocomplete="username" value="maria" placeholder="maria" /></div>
-            <div class="field"><label class="f" for="lgPass">Senha</label><input type="password" id="lgPass" autocomplete="current-password" placeholder="Sua senha" /></div>
+            <div class="field"><label class="f" for="lgUser">Usuário</label><input type="text" id="lgUser" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="Maria" placeholder="Maria" /></div>
+            <div class="field"><label class="f" for="lgPass">Senha</label><input type="password" id="lgPass" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Sua senha" /></div>
             <p class="hint" id="loginErr" style="color:var(--bad);display:none;font-weight:600">Usuário ou senha incorretos. Tente de novo.</p>
             <button class="btn" id="btnLogin" type="button" style="width:100%">Entrar no painel</button>
           </div>
@@ -543,6 +543,12 @@
     try { if (window.supabase && window.supabase.createClient) sbAuth = window.supabase.createClient(SB_URL, SB_KEY); } catch (e) { sbAuth = null; }
     /* A tela pede só usuário e senha. O usuário é "maria" e o e-mail real do
        Supabase Auth fica escondido aqui no código — a Maria nunca digita nem vê e-mail. */
+    /* Usuário do painel: "Maria". A conferência do usuário não liga para
+       maiúscula ou minúscula — "Maria", "maria" e "MARIA" entram do mesmo
+       jeito (ver tryLogin, que normaliza o que foi digitado).
+       A senha do painel vive só no Supabase Auth (servidor): nenhuma senha
+       fica escrita neste código; o campo de login só envia o que foi
+       digitado para conferência no servidor. */
     var MARIA_USERNAME = "maria";
     var MARIA_EMAIL = "mariaduda170886@gmail.com";
     var accessToken = null; // token da sessão autenticada da Maria (quando logada)
@@ -1177,8 +1183,10 @@
       $("panelBox").hidden = true; $("loginBox").hidden = false; $("lgPass").value = "";
     }
     function tryLogin() {
+      /* Usuário sem maiúscula/minúscula: "Maria" e "maria" são o mesmo.
+         A senha é aparada nas pontas (espaço do teclado do celular não bloqueia). */
       var username = $("lgUser").value.trim().toLowerCase();
-      var pass = $("lgPass").value;
+      var pass = $("lgPass").value.trim();
       if (!sbAuth) { toast("Não consegui abrir o login agora. Verifique a conexão e tente de novo.", "err"); return; }
       if (username !== MARIA_USERNAME || !pass) { $("loginErr").style.display = "block"; return; }
       $("btnLogin").disabled = true;
