@@ -208,6 +208,12 @@
       .nav-btns button{ border:2px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:8px 14px; font-family:inherit; font-weight:600; cursor:pointer; min-height:40px; }
       .day-total{ background:var(--grad); color:#fff; border-radius:16px; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:6px; }
       .day-total b{ font-size:1.3rem; }
+      /* contador de visitas (painel da Maria) */
+      .visits-card{ background:var(--grad); color:#fff; border-radius:20px; padding:18px 20px; display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; box-shadow:var(--shadow); }
+      .visits-label{ font-family:"Playfair Display",serif; font-size:1.35rem; font-weight:700; display:flex; align-items:center; gap:9px; }
+      .visits-label svg{ width:26px; height:26px; flex:0 0 26px; }
+      .visits-hint{ margin:4px 0 0; font-size:.95rem; opacity:.96; max-width:520px; }
+      .visits-num{ font-size:2.7rem; font-weight:700; line-height:1; text-shadow:0 2px 12px rgba(160,40,100,.35); white-space:nowrap; }
       .week-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:8px; }
       .week-col{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px; min-height:120px; }
       .week-col.today{ border-color:var(--pink-hot); }
@@ -452,7 +458,17 @@
         <div id="panelBox" hidden>
           <div class="alert-new" id="newAlert">Novo agendamento esperando sua aprovação!</div>
 
-          <section class="block" style="margin-top:8px">
+          <section class="block" style="margin-top:8px" aria-label="Contador de visitas ao site">
+            <div class="visits-card">
+              <div>
+                <span class="visits-label"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>Visitas ao site</span>
+                <p class="visits-hint">Total de vezes que o link do site foi aberto. Cada visitante conta uma vez por sessão — atualizar a página não conta de novo.</p>
+              </div>
+              <b class="visits-num" id="visitsCount" aria-live="polite">…</b>
+            </div>
+          </section>
+
+          <section class="block">
             <div class="cal-head">
               <div class="seg" role="group" aria-label="Visão do calendário">
                 <button type="button" data-view="day" class="active">Dia</button>
@@ -603,6 +619,57 @@
     /* Funções do banco (RPC): cadastro/login da cliente são conferidos por
        funções no Supabase, sem expor nenhuma tabela de clientes à chave pública. */
     function rpc(fn, body) { return sb("rpc/" + fn, { method: "POST", body: body || {} }); }
+
+    /* ============ Contador de visitas (site_stats no Supabase) ============
+       A página da cliente chama record_visit() ao abrir — uma vez por sessão
+       do visitante (a marquinha fica só nesta sessão do navegador, então
+       atualizar a página não conta de novo; fechar e abrir de novo conta).
+       O painel da Maria mostra o total chamando get_visits(). */
+    var VISIT_FLAG = "ml_visit_counted";
+    function recordVisitOnce() {
+      try {
+        if (window.sessionStorage) {
+          if (sessionStorage.getItem(VISIT_FLAG) === "1") return;
+          sessionStorage.setItem(VISIT_FLAG, "1");
+        }
+      } catch (e) { /* sem sessionStorage, conta mesmo assim */ }
+      rpc("record_visit", {}).catch(function () {
+        /* Não contou: tira a marquinha para a próxima abertura tentar de novo */
+        try { if (window.sessionStorage) sessionStorage.removeItem(VISIT_FLAG); } catch (e2) {}
+      });
+    }
+    /* get_visits() pode devolver o número direto ou dentro de uma linha —
+       aceita os dois jeitos e devolve o total (ou null se não vier número). */
+    function parseVisits(res) {
+      if (res == null) return null;
+      if (typeof res === "number") return res;
+      if (typeof res === "string") { var n = parseInt(res, 10); return isNaN(n) ? null : n; }
+      if (Array.isArray(res)) return res.length ? parseVisits(res[0]) : 0;
+      if (typeof res === "object") {
+        var keys = ["get_visits", "visits", "total_visits", "visit_count", "total", "count", "value"];
+        for (var i = 0; i < keys.length; i++) {
+          if (res[keys[i]] != null) return parseVisits(res[keys[i]]);
+        }
+        for (var k in res) {
+          if (typeof res[k] === "number") return res[k];
+        }
+      }
+      return null;
+    }
+    var visitsTotal = null;
+    function loadVisits() {
+      if (!mariaIn) return;
+      rpc("get_visits", {}).then(function (res) {
+        var n = parseVisits(res);
+        if (n == null) return;
+        visitsTotal = n;
+        var el = $("visitsCount");
+        if (el) el.textContent = Number(n).toLocaleString("pt-BR");
+      }).catch(function () {
+        var el = $("visitsCount");
+        if (el && visitsTotal == null) el.textContent = "—";
+      });
+    }
     /* Resumo SHA-256 de um texto — a senha da cliente nunca viaja nem fica
        guardada em texto puro: a página manda só este resumo para o banco. */
     function sha256Hex(str) {
@@ -1513,6 +1580,7 @@
 
     /* ============ Painel: dados e atualização automática ============ */
     function loadPanelData(first) {
+      loadVisits(); // atualiza o contador de visitas junto com o resto do painel
       return Promise.all([
         sb("bookings?select=*&order=date,time"),
         sb("services?select=*&order=name"),
@@ -1901,6 +1969,7 @@
     });
 
     /* ============ Início ============ */
+    recordVisitOnce(); // conta esta abertura do link (uma vez por sessão)
     restoreSession();
     loadAll();
     </script>
